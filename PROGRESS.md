@@ -14,6 +14,13 @@ Template for each entry:
 - **Traps:** anything surprising that cost time (also add to CLAUDE.md › Gotchas if durable)
 -->
 
+## 2026-11-28 — Offline display
+- **Goal:** keep the board viewable through a reload while the server is down (docs/specs/004-offline-display.md); idea from MooreSi/HomeBoard.
+- **Done:** network-first service worker (public/sw.js) for the page, board data, icons and the 50 most recent photos; falls back on network failure, 502/503/504 or 10 s without an answer; a 403 deletes the copy; the slideshow skips photos that do not load; spec 005 (screen schedules) agreed; version 0.4.0.
+- **Verified:** `bash scripts/verify.sh` (15 offline tests); demo on localhost: server stopped, reload showed the saved board, warning and a saved photo; back to live data when the server returned.
+- **Next:** build spec 005 (screen schedules and rotation); decide its two open questions (full-screen photo preset, rotating the main layout).
+- **Traps:** service workers need HTTPS or localhost; a fetch in the worker carries the page's abort signal, so the worker's own timeout must be shorter than the board's 20 s.
+
 ## 2026-11-27 — Configuration from compose
 - **Goal:** run fully from docker compose (docs/specs/003-compose-configuration.md).
 - **Done:** HOMEBOARD_* variables, CONFIG_FILE (YAML/JSON), _FILE secrets, locked fields on the admin page, readable startup errors; README and DEPLOY rewritten; version 0.3.0.

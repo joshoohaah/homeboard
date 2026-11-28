@@ -80,12 +80,19 @@ test('calendars are edited only with the password and the form token', async () 
   assert.equal(board.config.calendars.length, 2);
 });
 test('board is private without the key', async () => {
-  for (const p of ['/', '/api/board', '/photos/0123456789abcdef']) assert.equal((await get(p)).status, 403);
+  for (const p of ['/', '/api/board', '/sw.js', '/photos/0123456789abcdef']) assert.equal((await get(p)).status, 403);
   assert.equal((await get('/?key=bad')).status, 403);
   assert.equal((await get('/', { cookie: await login() })).status, 200);
   assert.equal(await (await get('/healthz')).text(), 'ok 9.9.9+abc1234');
   assert.equal((await (await get('/api/board', { cookie: await login() })).json()).build, 'build-1', 'screens reload on this');
   assert.match(await (await get('/admin', basic)).text(), /version 9\.9\.9\+abc1234/);
+});
+test('the offline worker is served to screens and checked for updates on every load', async () => {
+  const res = await get('/sw.js', { cookie: await login() });
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('content-type'), /^text\/javascript/);
+  assert.equal(res.headers.get('cache-control'), 'no-cache');
+  assert.match(await res.text(), /homeboard-1/);
 });
 test('the cookie is HTTPS-only exactly when the visitor came in over HTTPS', async () => {
   const cookie = async (headers) => (await get('/?key=k', headers)).headers.get('set-cookie');

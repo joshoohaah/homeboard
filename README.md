@@ -27,6 +27,8 @@ No subscription, no cloud account of ours, and your calendars stay in your house
   stable name ([docs/CUSTOMIZE.md](docs/CUSTOMIZE.md)).
 - Screens reload by themselves after an update, and keep showing the last good data if a source or the server is
   down. The board shows a notice when something has not updated for an hour.
+- Over HTTPS, a screen keeps a saved copy of the board and its 50 most recent photos, so it still shows the board
+  if it restarts while the server is down.
 
 **Running it**
 - One container (`ghcr.io/joshoohaah/homeboard`, amd64 and arm64), published on every change.
@@ -116,6 +118,7 @@ There is no telemetry.
 | "Open this board with its ?key= link first" | Open `/?key=DISPLAY_KEY` once in that browser (per address: IP and domain count separately) |
 | Google: `redirect_uri_mismatch` | Add `PUBLIC_URL/admin/oauth/callback` exactly to the Google client |
 | Google sign-in stops working after 7 days | The Google consent screen is still in Testing: publish it |
+| "Board server unreachable: showing saved data" | The screen cannot reach the server (or the proxy says the container is down) and shows its saved copy; it returns to live data by itself |
 | "Not updating: Name" on the board | That source failed for over an hour; the admin page's **Status** shows the error |
 | Saving on the admin page fails with a permission error | The `data` folder must be writable by the container user (568 on TrueNAS) |
 | A setting can't be changed on the admin page | It is set in compose; **Configuration** at the bottom of the page shows where |

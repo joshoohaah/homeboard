@@ -32,6 +32,7 @@ const marker = (e) => (e.icon ? icon(e.icon) : el('span', 'dot'));
 
 let board = null;
 let failedSince = null;
+let fromSavedCopy = false;
 let parts = {};
 let layoutKey = '';
 let customVersion = null;
@@ -177,7 +178,7 @@ const fitAll = () => document.querySelectorAll('.day').forEach(fitDay);
 // ---- Updates ----
 
 function drawWarning() {
-  const offline = failedSince && Date.now() - failedSince > 5 * POLL_MS;
+  const offline = fromSavedCopy || (failedSince && Date.now() - failedSince > 5 * POLL_MS);
   const text = offline ? 'Board server unreachable: showing saved data'
     : board?.problems.length ? `Not updating: ${board.problems.join(', ')}` : '';
   $('warn').textContent = text;
@@ -208,7 +209,9 @@ async function poll() {
     const res = await fetch('/api/board', { signal: AbortSignal.timeout(20_000) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const text = await res.text();
-    failedSince = null;
+    // sw.js marks answers it had to take from its saved copy: the server is down, but there is a board to draw.
+    fromSavedCopy = res.headers.has('x-homeboard-offline');
+    failedSince = fromSavedCopy ? (failedSince ?? Date.now()) : null;
     if (text !== last) {
       last = text;
       board = JSON.parse(text);
@@ -230,22 +233,33 @@ async function poll() {
 
 let queue = [];
 let photoTimer;
+/** The next photo that loads, or null. Offline, only saved photos load, so skip straight past the rest. */
+async function loadNextPhoto() {
+  for (let tries = board.photos.length; tries > 0; tries -= 1) {
+    if (!queue.length) queue = board.photos.map((id) => [Math.random(), id]).sort((a, b) => a[0] - b[0]).map((p) => p[1]);
+    const [id, ...rest] = queue;
+    queue = rest;
+    const front = el('img');
+    front.src = `/photos/${id}`;
+    try {
+      await front.decode();
+      return front;
+    } catch (err) {
+      console.warn('skipping photo that did not load', id, err.message);
+    }
+  }
+  return null;
+}
+
 async function nextPhoto() {
   clearTimeout(photoTimer);
   photoTimer = setTimeout(nextPhoto, (board?.photoSeconds ?? 30) * 1000);
   const frame = parts.photos;
   if (!frame || !board?.photos.length) return;
-  if (!queue.length) queue = board.photos.map((id) => [Math.random(), id]).sort((a, b) => a[0] - b[0]).map((p) => p[1]);
-  const [id, ...rest] = queue;
-  queue = rest;
+  const front = await loadNextPhoto();
+  if (!front || frame !== parts.photos) return; // nothing loaded, or the layout changed while loading
   const back = el('img', 'fill');
-  const front = el('img');
-  back.src = front.src = `/photos/${id}`;
-  try { await front.decode(); } catch (err) {
-    console.warn('skipping unreadable photo', id, err.message);
-    return;
-  }
-  if (frame !== parts.photos) return; // the layout changed while loading
+  back.src = front.src;
   const slide = el('div', '', back, front);
   const old = [...frame.children];
   frame.append(slide);
@@ -260,6 +274,13 @@ document.fonts.ready.then(fitAll);
 // custom.css can change sizes after it loads.
 $('custom-css').addEventListener('load', () => requestAnimationFrame(fitAll));
 
+/** Keeps the board viewable through a reload while the server is down (spec 004). Browsers allow it on HTTPS only. */
+function keepOfflineCopy() {
+  if (!isSecureContext || !('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.register('/sw.js').catch((err) => console.warn('no offline copy:', err.message));
+}
+
+keepOfflineCopy();
 setInterval(drawClock, 1000);
 poll();
 setInterval(poll, POLL_MS);
