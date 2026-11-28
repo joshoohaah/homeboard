@@ -194,7 +194,7 @@ test('custom.css is saved without its version, so a reload offline still finds i
 
 test('icons and the page parts are saved', async () => {
   const sw = load();
-  const paths = ['/', '/board.css', '/board.js', '/vendor/open-props.css', '/font.woff2', '/icons/water.svg'];
+  const paths = ['/', '/board.css', '/board.js', '/rotation.js', '/vendor/open-props.css', '/font.woff2', '/icons/water.svg'];
   for (const p of paths) { sw.net.reply = () => new Response(p); await sw.get(p); }
   sw.net.reply = down;
   for (const p of paths) assert.equal(await (await sw.get(p)).text(), p);

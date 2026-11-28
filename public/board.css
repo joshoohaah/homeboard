@@ -32,6 +32,8 @@
     --hb-event-size-tight: .66rem;
     --hb-card-size: .68rem;
     --hb-custom-height: 8rem;
+    --hb-overlay-bg: #000000a6;
+    --hb-overlay-width: 22rem;
     --hb-night-bg: #000;
     --hb-night-text: #fff;
   }
@@ -63,6 +65,11 @@
 
   body[data-layout=calendar] { grid-template: "cal" 100vh / minmax(0, 1fr); }
   [data-layout=calendar] #panel { display: none; }
+
+  /* One photo fills the screen; the other chosen widgets sit over it, lower left. */
+  body[data-layout=photos] { grid-template: "panel" 100vh / minmax(0, 1fr); }
+  [data-layout=photos] main { display: none; }
+  [data-layout=photos] #panel { position: relative; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: var(--size-4); }
   body[data-legend=false] #legend { display: none; }
 }
 
@@ -109,6 +116,10 @@
   [data-part=photos] div.show { opacity: 1; }
   [data-part=photos] img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   [data-part=photos] img.fill { object-fit: cover; filter: blur(1rem) brightness(.6); transform: scale(1.15); }
+  /* Full-screen photos: here, not in the layout layer, so these win over the photo rules above. */
+  [data-layout=photos] #panel > [data-part=photos] { position: absolute; inset: 0; border-radius: 0; }
+  [data-layout=photos] #panel > :not([data-part=photos]) { position: relative; flex: none; width: var(--hb-overlay-width); margin: 0;
+    padding: var(--size-2); background: var(--hb-overlay-bg); border-radius: var(--hb-radius); }
 
   [data-part=custom] { height: var(--hb-custom-height); flex: none; }
   [data-layout=top] [data-part=custom] { height: auto; }

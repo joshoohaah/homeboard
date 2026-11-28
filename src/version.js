@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
 const root = (p) => new URL(`../${p}`, import.meta.url);
-const PAGE_FILES = ['public/index.html', 'public/board.js', 'public/board.css', 'public/sw.js'];
+const PAGE_FILES = ['public/index.html', 'public/board.js', 'public/board.css', 'public/sw.js', 'public/rotation.js'];
 
 /**
  * `version` is for people (package version and commit); `build` changes whenever the page itself does,

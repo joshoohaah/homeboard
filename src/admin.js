@@ -1,6 +1,7 @@
 import { PHOTOS_ACCOUNT } from './google.js';
 import { esc, hidden, layoutHtml, shortenHtml, customHtml } from './admin-settings.js';
 import { nightHtml, alertsHtml, sourcesHtml } from './admin-ops.js';
+import { screensHtml, scheduleHtml } from './admin-screens.js';
 import { lockNote } from './admin-settings.js';
 // Pico styles the page by its HTML; these rules only fit the compact rows and the icon picker.
 const STYLE = `body>main{max-width:72rem;margin:0 auto;padding:1.5rem 1rem}h2{margin-top:2.5rem}
@@ -101,6 +102,8 @@ export async function adminHtml({ board, google, photoImport, custom, version, t
 <h2 id="calendars">Calendars on the board</h2>${calendarsHtml(config, token, compose)}
 <h2>Google accounts</h2>${google.configured ? googleHtml(accounts, config, token, !compose?.sources?.calendars) : '<p>Add google-client.json to the data folder first.</p>'}
 <h2 id="layout">Layout</h2>${layoutHtml(config, token, compose)}
+<h2 id="screens">Screens</h2>${screensHtml(config, token, compose)}
+<h2 id="schedule">Screen schedule</h2>${scheduleHtml(config, token, compose)}
 <h2 id="night">Quiet mode</h2>${nightHtml(config.night, token, compose)}
 <h2 id="alerts">Alerts</h2>${alertsHtml(config.alerts, token, compose)}
 <h2 id="shorten">Shorter titles</h2>${shortenHtml(config, board.titles(), token, compose)}

@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { buildWeeks, gridRange, addDays, ymd, dayLetters } from './grid.js';
 import { compileRules, shorten } from './text.js';
 import { isNight, nextEvent } from './night.js';
+import { activeScreens, allLayouts } from './screens.js';
 import { fetchIcs } from './ics.js';
 import { fetchWeather, fetchAqi, fetchWord, fetchQuote, fetchJoke } from './feeds.js';
 
@@ -26,9 +27,9 @@ export class Board {
   }
 
   #jobs() {
-    const { location, calendars, weeks, weekStart, layout } = this.config;
+    const { location, calendars, weeks, weekStart } = this.config;
     const range = gridRange(this.now(), weeks, weekStart);
-    const shown = new Set(layout.preset === 'calendar' ? [] : layout.widgets);
+    const shown = new Set(allLayouts(this.config).flatMap((l) => (l.preset === 'calendar' ? [] : l.widgets)));
     // One spare week so the grid is full right after Saturday midnight.
     const span = { start: range.start, end: addDays(range.end, 7) };
     const fetchers = {
@@ -124,13 +125,16 @@ export class Board {
     const weather = this.#data('weather');
     const { weeks, weekStart, timeFormat, layout, night } = this.config;
     const events = this.#events();
+    const quiet = isNight(night, now);
     return {
       title: this.config.title, today: ymd(now),
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       legend: this.config.calendars.map(({ name, color, icon }) => ({ name, color, icon: icon ?? null })),
       layout, days: dayLetters(weekStart),
       weeks: buildWeeks(events, now, { weeks, weekStart, timeFormat }),
-      night: isNight(night, now) && { show: night.show, brightness: night.brightness, next: nextEvent(events, now, timeFormat) },
+      // Quiet hours win over the schedule; with no screens, the page shows `layout`.
+      screens: quiet ? [] : activeScreens(this.config, now),
+      night: quiet && { show: night.show, brightness: night.brightness, next: nextEvent(events, now, timeFormat) },
       weather: weather && { ...weather, days: weather.days.filter((d) => d.date >= ymd(now)).slice(0, 3) },
       aqi: this.#data('aqi'), word: this.#data('word'), quote: this.#data('quote'), joke: this.#data('joke'),
       photos: this.photos.ids(), photoSeconds: this.config.photoSeconds,

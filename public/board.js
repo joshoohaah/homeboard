@@ -1,3 +1,5 @@
+import { screenAt } from './rotation.js';
+
 const POLL_MS = 60_000;
 const FADE_MS = 1500;
 const $ = (id) => document.getElementById(id);
@@ -62,8 +64,35 @@ function buildPanel(layout) {
   }
   document.body.dataset.layout = layout.preset;
   document.body.dataset.legend = String(layout.legend);
-  queue = [];
-  nextPhoto();
+  nextPhoto(); // the shuffled queue carries on, so switching screens does not restart the slideshow
+}
+
+// ---- Screens (spec 005) ----
+
+let rotation = { key: '', startedAt: 0 };
+
+/** Shows the scheduled screen whose turn it is, or the main layout. True when the panel was rebuilt. */
+function applyScreen() {
+  const screens = board.screens ?? [];
+  const key = JSON.stringify(screens);
+  if (key !== rotation.key) rotation = { key, startedAt: Date.now() };
+  const screen = screens[screenAt(screens, rotation.startedAt, Date.now())];
+  document.body.dataset.screen = screen?.name ?? '';
+  const layout = screen?.layout ?? board.layout;
+  const next = JSON.stringify(layout);
+  if (next === layoutKey) return false;
+  layoutKey = next;
+  buildPanel(layout);
+  return true;
+}
+
+/** Every second: the clock, and the next screen when its turn comes, drawn from data already here. */
+function tick() {
+  if (board && applyScreen()) {
+    drawWeather(board); drawCards(board);
+    requestAnimationFrame(fitAll); // the calendar's width changes with the layout
+  }
+  drawClock();
 }
 
 function clockParts() {
@@ -217,8 +246,7 @@ async function poll() {
       board = JSON.parse(text);
       document.title = board.title;
       drawCustom(board.custom);
-      const key = JSON.stringify(board.layout);
-      if (key !== layoutKey) { layoutKey = key; buildPanel(board.layout); }
+      applyScreen();
       if (reloadForNewVersion(board.build)) return;
       document.body.dataset.night = String(Boolean(board.night));
       $('night').hidden = !board.night;
@@ -281,6 +309,6 @@ function keepOfflineCopy() {
 }
 
 keepOfflineCopy();
-setInterval(drawClock, 1000);
+setInterval(tick, 1000);
 poll();
 setInterval(poll, POLL_MS);

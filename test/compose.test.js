@@ -116,6 +116,28 @@ test('calendars and shortening rules lock as a whole when the file defines them'
   await assert.rejects(st.apply('add-ics', { name: 'B', color: '#000000', url: 'https://y.test/b.ics' }), /Calendars are set in compose/);
   await assert.rejects(st.apply('shorten-add', { match: 'a', replace: '' }), /Shortening rules are set in compose/);
 });
+test('screens and the schedule lock as a whole when the file defines them', async () => {
+  const file = `screens:
+  - { name: photos, preset: photos, legend: false, widgets: [photos], seconds: 60 }
+schedule:
+  - { days: [0, 6], start: "00:00", end: "00:00", screens: [photos] }
+`;
+  const s = await setup({ file });
+  assert.equal(s.config.schedule[0].screens[0], 'photos');
+  const { store: st } = store(s);
+  const form = { was: '', name: 'b', preset: 'left', seconds: '60', 'show-clock': 'on' };
+  await assert.rejects(st.apply('screen-save', form), /Screens are set in compose/);
+  await assert.rejects(st.apply('screen-remove', { was: 'photos' }), /Screens are set in compose/);
+  await assert.rejects(st.apply('schedule', {}), /Schedule rows are set in compose/);
+  const only = await setup({ file: 'schedule:\n  - { days: [1], start: "06:00", end: "07:00", screens: [photos] }\n',
+    admin: { screens: [{ name: 'photos', preset: 'photos', legend: false, widgets: ['photos'], seconds: 60 }] } });
+  const rename = { was: 'photos', name: 'pictures', preset: 'photos', seconds: '60', 'show-photos': 'on' };
+  await assert.rejects(store(only).store.apply('screen-save', rename),
+    /The schedule in compose \(.*homeboard\.yaml\) uses "photos"; rename it there too, then here/);
+  await store(only).store.apply('screen-save', { ...rename, name: 'photos', seconds: '90' }); // same name: fine
+  await assert.rejects(setup({ file: 'schedule:\n  - { days: [1], start: "06:00", end: "07:00", screens: [nope] }\n' }),
+    /schedule\[0\] names a screen that does not exist: nope \(set by .*homeboard\.yaml\)/);
+});
 test('the admin page marks locked settings and lists where settings come from', async () => {
   const s = await setup({ file: `calendars:\n  - { name: Team, type: ics, url: "https://x.test/secret-path.ics", color: "#123456" }\n`, env: { HOMEBOARD_WEEKS: '2', HOMEBOARD_ALERTS_WEBHOOK: 'http://ha.test/api/webhook/hidden-id' } });
   const board = { config: s.config, titles: () => [], status: () => [] };

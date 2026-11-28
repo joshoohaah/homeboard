@@ -1,6 +1,7 @@
 # Customizing the board
 
-Everything here is on the admin page (`/admin`): **Layout**, **Shorter titles** and **Custom style and HTML**.
+Everything here is on the admin page (`/admin`): **Layout**, **Screens**, **Screen schedule**, **Shorter titles** and
+**Custom style and HTML**.
 Changes show on the board within a minute, without a restart. `custom.css` and `custom.html` can also be edited
 or deleted directly in the data folder; the board notices within about a minute.
 
@@ -11,6 +12,7 @@ or deleted directly in the data folder; the board notices within about a minute.
 | Side panel on the left / right | Widgets stacked in a column; the photo fills what is left |
 | Top bar | Widgets in a row across the top, calendar full width below |
 | Calendar only | No widgets |
+| Full-screen photos | One photo fills the screen; the other chosen widgets sit over it, lower left. Needs the photos widget |
 
 Widgets: clock and date, weather now, air quality, 3-day forecast, word, quote and joke of the day, photos, and your
 custom HTML. Tick the ones to show and number them for their order. Weather and air quality sit side by side when they
@@ -18,6 +20,22 @@ are next to each other.
 
 The calendar always starts with the current week, Monday or Sunday first, and shows 1 to 6 weeks in rows of equal
 height (3 by default). A day with too many events first uses smaller text, then shows the rest as "+N more".
+
+## Screens and the schedule
+
+A **screen** is a named layout: a layout, its widgets, the legend, and how many seconds it shows per turn (15-3600).
+Under **Screen schedule**, up to three rows say when screens show: days, from, until, and the screens in order. The
+first row that matches shows its screens one after another, each for its seconds, and repeats. Outside every row the
+main layout shows, and quiet hours always win. The same time in From and Until means all day, so a row for every day
+from 00:00 to 00:00 rotates all the time. Rows follow the board's time zone, like quiet hours.
+
+For example: on school mornings show a weather-heavy screen; in the evening alternate the calendar (5 minutes) and
+full-screen photos (1 minute). The board switches without reloading, so the slideshow carries on.
+
+| Selector or variable | |
+|---|---|
+| `body[data-screen=NAME]` | The board while that screen shows (empty for the main layout) |
+| `--hb-overlay-bg`, `--hb-overlay-width` | Widgets over the full-screen photo: background and width |
 
 ## Shorter titles
 
@@ -67,7 +85,7 @@ is available too.
 
 | Selector | Element |
 |---|---|
-| `body[data-layout=left\|right\|top\|calendar]` | The whole board, by layout |
+| `body[data-layout=left\|right\|top\|calendar\|photos]` | The whole board, by layout |
 | `[data-part=panel]` | The widget area |
 | `[data-part=clock]`, `.time`, `.date` | Clock |
 | `[data-part=weather]`, `[data-part=aqi]`, `[data-part=forecast]`, `[data-part=weather-pair]` | Weather |

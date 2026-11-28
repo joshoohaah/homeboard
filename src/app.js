@@ -13,6 +13,7 @@ const STATIC = {
   '/board.css': ['public/board.css', 'text/css'],
   '/board.js': ['public/board.js', 'text/javascript'],
   '/sw.js': ['public/sw.js', 'text/javascript'],
+  '/rotation.js': ['public/rotation.js', 'text/javascript'],
   '/vendor/open-props.css': ['node_modules/open-props/open-props.min.css', 'text/css'],
   '/font.woff2': ['node_modules/@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2', 'font/woff2'],
 };

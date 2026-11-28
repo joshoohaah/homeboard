@@ -14,6 +14,13 @@ Template for each entry:
 - **Traps:** anything surprising that cost time (also add to CLAUDE.md › Gotchas if durable)
 -->
 
+## 2026-11-28 — Screen schedules and rotation
+- **Goal:** named screens shown on a schedule, in turn (docs/specs/005-screen-schedules.md); idea from MooreSi/HomeBoard.
+- **Done:** `screens` and `schedule` settings (file or admin page, locked as whole lists by compose), full-screen `photos` preset, shared `inWindow` (equal times = all day), rotation in `public/rotation.js`, admin Screens and Screen schedule sections, docs. Review fixes: screen names without commas or edge spaces, readable errors for empty entries, clear message when renaming a screen the compose schedule uses.
+- **Verified:** `bash scripts/verify.sh` (22 new tests); demo: two 15 s screens rotated with no server requests, full-screen photo with widgets lower left, cleared schedule returned to the main layout on the next poll.
+- **Next:** merge the combined PR (offline display and screen schedules, version 0.4.0); switch the real deployment to it.
+- **Traps:** layout-layer CSS loses to rules in the later `parts` layer: put rules that restyle a part in `parts`. Local `main` was stale; branch from `origin/main`.
+
 ## 2026-11-28 — Offline display
 - **Goal:** keep the board viewable through a reload while the server is down (docs/specs/004-offline-display.md); idea from MooreSi/HomeBoard.
 - **Done:** network-first service worker (public/sw.js) for the page, board data, icons and the 50 most recent photos; falls back on network failure, 502/503/504 or 10 s without an answer; a 403 deletes the copy; the slideshow skips photos that do not load; spec 005 (screen schedules) agreed; version 0.4.0.

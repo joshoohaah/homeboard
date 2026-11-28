@@ -1,6 +1,6 @@
 # 005 — Screen schedules and rotation
 
-- **Status:** agreed
+- **Status:** done
 - **Owner:** repo owner
 - **Issue/PR:** —
 
@@ -11,22 +11,25 @@ the layout today means opening the admin page each time. The idea comes from Moo
 and playlists (MIT); we build our own version on top of the existing layouts and quiet hours.
 
 ## Acceptance criteria
-- [ ] Given named screens (each a layout: preset, legend and widgets, plus how many seconds it shows), up to 6, then
+- [x] Given named screens (each a layout: preset, legend and widgets, plus how many seconds it shows), up to 6, then
       they can be set in `CONFIG_FILE` or on the admin page, and bad values are refused with a readable error.
-- [ ] Given schedule rows (each with days, start, end and a list of screen names), up to 3, then during a row's time
+- [x] Given schedule rows (each with days, start, end and a list of screen names), up to 3, then during a row's time
       the board shows its screens. Times work as in quiet hours: they follow the board's time zone and DST, and a
       row ending earlier than it starts runs past midnight and belongs to the day it starts.
-- [ ] Given a matching row with one screen, then the board shows that screen.
-- [ ] Given a matching row with several screens, then the board shows each for its seconds, in order, and repeats.
-- [ ] Given no row matches, then the board shows the main layout, as today.
-- [ ] Given rows overlap, then the first matching row wins.
-- [ ] Given quiet hours are on, then the quiet screen shows, whatever the schedule says.
-- [ ] Given a schedule or screen is changed on the admin page, or a row starts or ends, then the wall follows within
+- [x] Given a matching row with one screen, then the board shows that screen.
+- [x] Given a matching row with several screens, then the board shows each for its seconds, in order, and repeats.
+- [x] Given no row matches, then the board shows the main layout, as today.
+- [x] Given rows overlap, then the first matching row wins.
+- [x] Given quiet hours are on, then the quiet screen shows, whatever the schedule says.
+- [x] Given a schedule or screen is changed on the admin page, or a row starts or ends, then the wall follows within
       a minute.
-- [ ] Given the board switches screens, then the calendar and photos do not reload from the server, and the photo
+- [x] Given the board switches screens, then the calendar and photos do not reload from the server, and the photo
       slideshow carries on.
-- [ ] Given a schedule row names a screen that does not exist, then the settings are refused.
-- [ ] Given a screen is set by `CONFIG_FILE`, then its admin field is locked, as for other compose settings.
+- [x] Given a schedule row names a screen that does not exist, then the settings are refused.
+- [x] Given a screen is set by `CONFIG_FILE`, then its admin field is locked, as for other compose settings.
+- [x] Given the `photos` preset, then one photo fills the screen and the other chosen widgets sit over it; it needs
+      the photos widget. It works as the main layout too.
+- [x] Given a row whose start and end are equal, then it covers the whole of each listed day.
 
 Verification: unit tests for screen and schedule checks, matching (days, past midnight, both DST change days, first
 match wins, no match), how quiet hours take precedence, and the active list in `/api/board`. A unit test for the
@@ -35,7 +38,8 @@ rotation timing in the page (with a fake clock). Rotation, switching and admin e
 ## Non-goals
 - A visual drag-and-drop designer or themes.
 - Different screens on different displays (the "pinned screen" option was not chosen).
-- New widgets or new presets, unless the open question below is answered yes.
+- New widgets, or presets other than `photos`.
+- Rotating the main layout: a row for every day from 00:00 to 00:00 does that.
 - Separate environment variables for screens and rows: like calendars, these lists come from `CONFIG_FILE` or the
   admin page.
 
@@ -60,9 +64,9 @@ screens:
     widgets: [clock, weather, forecast, aqi]
     seconds: 300
   - name: photos
-    preset: top
+    preset: photos
     legend: false
-    widgets: [photos]
+    widgets: [photos, clock]
     seconds: 60
 schedule:                       # days: 0 = Sunday ... 6 = Saturday, as in quiet hours
   - { days: [1, 2, 3, 4, 5], start: "06:30", end: "08:30", screens: [mornings] }
@@ -75,8 +79,10 @@ schedule:                       # days: 0 = Sunday ... 6 = Saturday, as in quiet
 - `body[data-screen="photos"]` lets `custom.css` style a screen.
 - Seconds: 15 to 3600. Names: up to 60 characters, unique.
 
-## Risks & open questions
-- Should there be a full-screen photo preset (`photos`) so a rotation can show photos across the whole screen? With
-  the current presets, the closest is `top` with only the photos widget. Adding it is small, but it is a new preset.
-- Should the main layout (outside every row) also be able to rotate? This spec says no: add a row covering all day
-  instead.
+- Equal start and end mean all day for schedule rows; quiet windows still refuse them.
+- Daily cards (word, quote, joke) are fetched when any layout or screen shows them.
+- Quiet hours win: `/api/board` sends no screens while quiet.
+
+## Decisions (answered 2026-11-28)
+- A full-screen `photos` preset: yes.
+- The main layout does not rotate; an all-day row covers that case.
