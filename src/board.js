@@ -150,7 +150,7 @@ export class Board {
       title: this.config.title, today: ymd(now),
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       legend: this.config.calendars.map(({ name, color, icon }) => ({ name, color, icon: icon ?? null })),
-      layout, days: dayLetters(weekStart),
+      layout, look: this.config.look, days: dayLetters(weekStart),
       weeks: buildWeeks(events, now, { weeks, weekStart, timeFormat }),
       // Quiet hours win over the schedule; with no screens, the page shows `layout`.
       screens: quiet ? [] : activeScreens(this.config, now),

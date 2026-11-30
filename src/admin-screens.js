@@ -1,5 +1,6 @@
 import { esc, hidden, lockNote, option, checked, widgetRows, PRESET_LABELS } from './admin-settings.js';
 import { PRESETS, MAX_SCREENS, SCHEDULE_ROWS } from './config.js';
+import { THEMES, THEME_LABELS } from './themes.js';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const NEW = { name: '', preset: 'photos', legend: false, widgets: ['photos', 'clock'], seconds: 60 };
@@ -13,6 +14,7 @@ ${adding ? '<h3>Add a screen</h3>' : ''}<div class="grid">
 <label>Name<input name="name" value="${esc(screen.name)}" required maxlength="60"${adding ? ' placeholder="e.g. mornings"' : ''}></label>
 <label>Layout<select name="preset">${PRESETS.map((p) => option(p, PRESET_LABELS[p], screen.preset)).join('')}</select></label>
 <label>Seconds per turn<input type="number" name="seconds" min="15" max="3600" value="${screen.seconds}" required></label>
+<label>Theme<select name="theme">${option('', 'The main theme', screen.theme ?? '')}${THEMES.map((t) => option(t, THEME_LABELS[t], screen.theme ?? '')).join('')}</select></label>
 </div>
 <label><input type="checkbox" name="legend"${checked(screen.legend)}> Show the calendar legend</label>
 <details><summary>Widgets</summary><table class="compact"><tbody>${widgetRows(screen.widgets)}</tbody></table></details>

@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { isAdmin, same } from './auth.js';
+import { isAdmin, same, isHttps, displayCookie } from './auth.js';
+import { THEMES } from './themes.js';
 import { adminHtml, errorHtml } from './admin.js';
 import { iconIndex } from './icons.js';
 import { PHOTOS_ACCOUNT } from './google.js';
@@ -43,6 +44,14 @@ export function createAdmin({ board, google, photoImport, immich, store, custom,
     }
   }
 
+  /** Opens the board in a theme for this tab only; signed-in owners get the display cookie a screen would have. */
+  function preview(req, res, url) {
+    const theme = url.searchParams.get('theme');
+    if (!THEMES.includes(theme)) return send(res, 400, 'There is no such theme');
+    const cookie = env.DISPLAY_KEY ? { 'set-cookie': displayCookie(env.DISPLAY_KEY, isHttps(req)) } : {};
+    return redirect(res, `/?theme=${theme}`, cookie);
+  }
+
   function connect(res, url) {
     const account = url.searchParams.get('account') ?? '';
     const valid = account === PHOTOS_ACCOUNT || /^[\w-]{1,40}$/.test(account);
@@ -79,13 +88,14 @@ export function createAdmin({ board, google, photoImport, immich, store, custom,
       return send(res, 401, 'Sign in required', undefined, { 'www-authenticate': 'Basic realm="Homeboard", charset="UTF-8"' });
     }
     if (req.method === 'POST') return url.pathname === '/admin/save' ? edit(req, res) : send(res, 405, 'Method not allowed');
-    if (url.pathname === '/admin') return send(res, 200, await adminHtml({ board, google, photoImport, immich, custom, version, token, compose: store.compose }), HTML);
+    if (url.pathname === '/admin') return send(res, 200, await adminHtml({ board, google, photoImport, immich, custom, version, token, compose: store.compose, place: url.searchParams.get('place')?.trim().slice(0, 100) }), HTML);
     if (url.pathname === '/admin/pico.css') return sendFile(res, ['node_modules/@picocss/pico/css/pico.classless.min.css', 'text/css'], 'max-age=86400');
     if (url.pathname === '/admin/icon-picker.js') return sendFile(res, ['public/icon-picker.js', 'text/javascript']);
     if (url.pathname === '/admin/icons.json') return send(res, 200, JSON.stringify(await iconIndex()), 'application/json', { 'cache-control': 'private, max-age=86400' });
     if (url.pathname === '/admin/oauth/callback') return callback(res, url);
     if (url.pathname === '/admin/photos') return pickPhotos(res, url);
     if (url.pathname === '/admin/connect') return connect(res, url);
+    if (url.pathname === '/admin/preview') return preview(req, res, url);
     return send(res, 404, 'Not found');
   };
 }

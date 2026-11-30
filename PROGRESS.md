@@ -14,6 +14,13 @@ Template for each entry:
 - **Traps:** anything surprising that cost time (also add to CLAUDE.md › Gotchas if durable)
 -->
 
+## 2026-11-30 — Themes and weather location
+- **Goal:** themes instead of one look, and the weather location on the admin page (docs/specs/007-themes-and-location.md).
+- **Done:** public/themes.css (Classic, Midnight, Slate, Paper, Warm) and public/look.js; `look` settings (theme, font, accent) with HOMEBOARD_THEME/ACCENT/FONT; per-screen themes; admin Look (swatches, /admin/preview) and Weather location (Open-Meteo place search, US state codes, manual entry, `location.name`); docs.
+- **Verified:** `bash scripts/verify.sh` (theme contrast test, page-side tests with a fake document); demo: all five themes rendered, saved Slate + serif + amber applied, preview route with the cookie, "Springfield, TN" found Tennessee first.
+- **Next:** pick a theme on the real board; then decide what else to borrow or build.
+- **Traps:** data-theme goes on <html>, not <body>: custom.css sets variables on `:root`, and a body-level declaration would beat it. Classic's past-day grey moved from #777 to #8a8a8a for contrast.
+
 ## 2026-11-30 — Photos from Immich
 - **Goal:** show chosen Immich albums and people, streamed live (docs/specs/006-immich-photos.md).
 - **Done:** src/immich.js (client, internal then public address, no redirects), src/immich-photos.js (key in data/immich-key, list, previews), src/admin-immich.js; hourly list in the board cache; HOMEBOARD_IMMICH_* variables; README, DEPLOY, examples. Branched from main, so independent of PR #6.

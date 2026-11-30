@@ -60,6 +60,21 @@ export const SETTINGS = {
       delayMinutes: Number(f.delayMinutes),
     },
   }),
+  look: (config, f) => ({
+    ...config, look: { theme: f.theme, font: f.font ?? '', accent: f.useAccent === 'on' ? (f.accent ?? '').toLowerCase() : '' },
+  }),
+  location: (config, f) => {
+    const coordinate = (text, what) => {
+      if (!String(text ?? '').trim()) throw new Error(`Enter the ${what}`); // Number('') would be 0
+      return Number(text);
+    };
+    const { name, ...rest } = config.location;
+    const named = f.name?.trim();
+    return {
+      ...config,
+      location: { ...rest, latitude: coordinate(f.latitude, 'latitude'), longitude: coordinate(f.longitude, 'longitude'), units: f.units, ...(named && { name: named }) },
+    };
+  },
   immich: (config, f) => ({
     ...config, immich: { ...config.immich, url: f.url?.trim() ?? '', publicUrl: f.publicUrl?.trim() ?? '' },
   }),

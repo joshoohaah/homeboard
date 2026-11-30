@@ -5,7 +5,7 @@
  */
 const CACHE = 'homeboard-1';
 const PHOTO_LIMIT = 50;
-const PAGE = ['/', '/board.css', '/board.js', '/rotation.js', '/vendor/open-props.css', '/font.woff2', '/custom.css', '/api/board'];
+const PAGE = ['/', '/board.css', '/themes.css', '/board.js', '/rotation.js', '/look.js', '/vendor/open-props.css', '/font.woff2', '/custom.css', '/api/board'];
 const PHOTO = /^\/photos\/[0-9a-f]{16}$/;
 const ICON = /^\/icons\/[a-z0-9-]+\.svg$/;
 const PROXY_DOWN = new Set([502, 503, 504]);

@@ -90,7 +90,7 @@ test('the first matching row picks the screens; no match means the main layout',
   assert.deepEqual(names(at(2026, 12, 5, 7)), ['photos', 'mornings'], 'Saturday: only the second matches');
   assert.deepEqual(names(at(2026, 12, 3, 12)), [], 'noon: the main layout');
   assert.deepEqual(activeScreens(config, at(2026, 12, 3, 7))[0], {
-    name: 'mornings', seconds: 300, layout: { preset: 'left', legend: true, widgets: ['clock', 'weather'] },
+    name: 'mornings', seconds: 300, theme: '', layout: { preset: 'left', legend: true, widgets: ['clock', 'weather'] },
   });
 });
 

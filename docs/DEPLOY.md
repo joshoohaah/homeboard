@@ -88,6 +88,10 @@ caught.
 | `HOMEBOARD_TIMEZONE` | `America/Chicago` | Time zone for the grid, times and quiet hours (IANA name, any case) |
 | `HOMEBOARD_LATITUDE`, `HOMEBOARD_LONGITUDE` | `40.71`, `-74.01` | Weather and air quality location |
 | `HOMEBOARD_UNITS` | `fahrenheit` | Or `celsius` |
+| `HOMEBOARD_LOCATION_NAME` | `Home` | Name for the location on the admin page |
+| `HOMEBOARD_THEME` | `classic` | `classic`, `midnight`, `slate`, `paper` or `warm` |
+| `HOMEBOARD_ACCENT` | `#2563eb` | Today's circle; empty uses the theme's |
+| `HOMEBOARD_FONT` | `serif` | `montserrat`, `system`, `rounded`, `humanist`, `geometric`, `serif`, `slab`, `mono`; empty uses the theme's |
 | `HOMEBOARD_WEEKS` | `3` | Weeks shown, 1-6 |
 | `HOMEBOARD_WEEK_START` | `monday` | Or `sunday` |
 | `HOMEBOARD_TIME_FORMAT` | `short` | `6p`, or `long` for `6:00pm` |
@@ -135,11 +139,12 @@ The file uses the same names as `data/config.json`. Everything is optional; see
 | Key | Example | Meaning |
 |---|---|---|
 | `title` | `Family Board` | Browser tab title |
-| `location` | `{ latitude: 40.71, longitude: -74.01, units: fahrenheit }` | Weather location and units |
+| `location` | `{ latitude: 40.71, longitude: -74.01, units: fahrenheit, name: Home }` | Weather location, units and an optional name |
+| `look` | `{ theme: slate, accent: "#e08a1e", font: serif }` | Theme, accent and font, as the variables above |
 | `timeZone`, `weeks`, `weekStart`, `timeFormat` | `America/Chicago`, `3`, `monday`, `short` | As the variables above |
 | `refreshMinutes`, `photoSeconds` | `5`, `30` | As the variables above |
 | `layout` | `{ preset: left, legend: true, widgets: [clock, weather] }` | Layout and widgets in order |
-| `screens` | `{ name: photos, preset: photos, legend: false, widgets: [photos, clock], seconds: 60 }` | Up to 6 named layouts for the schedule; each shows for `seconds` (15-3600) per turn. Names: unique, no commas |
+| `screens` | `{ name: photos, preset: photos, legend: false, widgets: [photos, clock], seconds: 60 }` | Up to 6 named layouts for the schedule; each shows for `seconds` (15-3600) per turn. Names: unique, no commas. Optional `theme` |
 | `schedule` | `{ days: [1, 2, 3, 4, 5], start: "06:30", end: "08:30", screens: [mornings] }` | Up to 3 rows; the first that matches shows its screens in turn. Equal times mean all day |
 | `night` | `{ enabled: true, brightness: 40, show: [clock, next], windows: [...] }` | Quiet mode; a window is `{ days: [0-6], start: "21:30", end: "06:30" }`, 0 = Sunday |
 | `alerts` | `{ delayMinutes: 60 }` | Keep the webhook in a secret file |

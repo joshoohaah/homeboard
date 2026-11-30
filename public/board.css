@@ -1,24 +1,14 @@
 /* Layer order: later layers win. /custom.css is unlayered, so it beats all of them. */
 @layer tokens, theme, base, layout, parts;
 @import url(/vendor/open-props.css) layer(tokens);
+@import url(/themes.css) layer(theme); /* colors, backgrounds and font of each theme */
 
 @font-face { font-family: Montserrat; src: url(/font.woff2) format('woff2'); font-weight: 100 900; }
 
-/* Change these in custom.css to restyle the whole board. 1rem = 1% of the screen width. */
+/* Change these in custom.css to restyle the whole board. 1rem = 1% of the screen width. Colors: themes.css. */
 @layer theme {
   :root {
-    --hb-font: Montserrat, var(--font-sans);
-    --hb-text: #fff;
-    --hb-muted: #aaa;
-    --hb-past: #777;
-    --hb-bg: #000;
-    --hb-calendar-bg: linear-gradient(90deg, transparent, #0c1a33 140%), linear-gradient(0deg, #2b0204, #170d1a 60%, #1c1220);
-    --hb-line: #cfcfd6;
     --hb-line-width: .07rem;
-    --hb-accent: #c90c0f;
-    --hb-card-bg: #1f5454;
-    --hb-legend-bg: #ffffff1c;
-    --hb-legend-text: #cfcbd2;
     --hb-warning-bg: #b3161b;
     --hb-radius: var(--radius-2);
     --hb-gap: var(--size-2);
@@ -32,7 +22,6 @@
     --hb-event-size-tight: .66rem;
     --hb-card-size: .68rem;
     --hb-custom-height: 8rem;
-    --hb-overlay-bg: #000000a6;
     --hb-overlay-width: 22rem;
     --hb-night-bg: #000;
     --hb-night-text: #fff;
@@ -88,12 +77,12 @@
   [data-part=aqi] { align-self: center; width: 6.4rem; margin-right: var(--size-4); padding: .7rem 0; border-radius: var(--hb-radius); text-align: center; font-size: .75rem; font-weight: 600; }
   [data-part=aqi]:empty { display: none; }
   [data-part=aqi] b { display: block; font-size: 2.1rem; font-weight: 500; }
-  [data-part=aqi].good { background: linear-gradient(135deg, #2ecc40, #0a9d58); }
+  [data-part=aqi].good { background: linear-gradient(135deg, #2ecc40, #0a9d58); color: #fff; }
   [data-part=aqi].moderate { background: linear-gradient(135deg, #f7c948, #d99e00); color: #000; }
   [data-part=aqi].sensitive { background: linear-gradient(135deg, #ff9838, #e06c00); color: #000; }
-  [data-part=aqi].unhealthy { background: linear-gradient(135deg, #e5484d, #b3161b); }
-  [data-part=aqi].very { background: #8e44ad; }
-  [data-part=aqi].hazard { background: #6d1b2b; }
+  [data-part=aqi].unhealthy { background: linear-gradient(135deg, #e5484d, #b3161b); color: #fff; }
+  [data-part=aqi].very { background: #8e44ad; color: #fff; }
+  [data-part=aqi].hazard { background: #6d1b2b; color: #fff; }
 
   [data-part=forecast] { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; font-size: .8rem; }
   [data-part=forecast] > div > .icon { font-size: 2rem; margin: .4rem 0; }
@@ -103,7 +92,7 @@
   [data-layout=top] [data-part=forecast] { width: 14rem; align-self: center; }
   [data-layout=top] [data-part=clock] { padding: 0 var(--size-2); }
 
-  .card { background: var(--hb-card-bg); border-radius: var(--hb-radius); padding: .8rem; font-size: var(--hb-card-size); line-height: 1.3; overflow: hidden; }
+  .card { background: var(--hb-card-bg); color: var(--hb-card-text); border-radius: var(--hb-radius); padding: .8rem; font-size: var(--hb-card-size); line-height: 1.3; overflow: hidden; }
   .card:empty { display: none; }
   .card h2 { font-size: .85rem; font-weight: 600; margin-bottom: .4rem; }
   .card blockquote { font-style: italic; }
@@ -142,10 +131,10 @@
   .week:last-child .day { border-bottom-width: var(--hb-line-width); }
   .label { flex: none; text-align: right; font-size: var(--hb-day-number-size); line-height: 1; padding: 1rem .2rem .5rem 0; }
   .label b { font-weight: 300; }
-  .today .label b { display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; margin: -.4rem 0 -.2rem; border-radius: 50%; background: var(--hb-accent); }
+  .today .label b { display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; margin: -.4rem 0 -.2rem; border-radius: 50%; background: var(--hb-accent); color: var(--hb-accent-text); }
   .events { flex: 1; min-height: 0; overflow: hidden; }
   .past { color: var(--hb-past); }
-  .past .ev { color: #bbb; opacity: .6; }
+  .past .ev { color: var(--hb-past-event); opacity: .6; }
 
   .ev { font-size: var(--hb-event-size); line-height: 1.3; margin-bottom: .22rem; padding: .04rem 0; overflow-wrap: break-word; }
   .tight .ev { font-size: var(--hb-event-size-tight); margin-bottom: .12rem; }
@@ -167,5 +156,5 @@
   #night .next .dot { display: inline-block; width: 1rem; height: 1rem; border-radius: 50%; background: var(--m); }
   #night .now .icon { vertical-align: -.15em; }
   [data-night=true] :is(#panel, main) { visibility: hidden; }
-  #warn { position: fixed; right: .5rem; bottom: .5rem; background: var(--hb-warning-bg); padding: .3rem .7rem; border-radius: var(--hb-radius); font-size: .75rem; }
+  #warn { position: fixed; right: .5rem; bottom: .5rem; background: var(--hb-warning-bg); color: #fff; padding: .3rem .7rem; border-radius: var(--hb-radius); font-size: .75rem; }
 }

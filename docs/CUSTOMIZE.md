@@ -1,9 +1,30 @@
 # Customizing the board
 
-Everything here is on the admin page (`/admin`): **Layout**, **Screens**, **Screen schedule**, **Shorter titles** and
-**Custom style and HTML**.
+Everything here is on the admin page (`/admin`): **Look**, **Layout**, **Screens**, **Screen schedule**, **Shorter
+titles** and **Custom style and HTML**.
 Changes show on the board within a minute, without a restart. `custom.css` and `custom.html` can also be edited
 or deleted directly in the data folder; the board notices within about a minute.
+
+## Themes
+
+Under **Look**, choose a theme, a font and, if you like, your own accent color for today's circle. Each theme shows
+its main colors, and **Preview** opens the board in a new tab with that theme (only that tab changes, until you reload
+it without `?theme=`).
+
+| Theme | Look | Font |
+|---|---|---|
+| Classic | Today's look: black panel, red and navy calendar, teal cards | Montserrat |
+| Midnight | Pure black, white text, blue accent; good on OLED screens and in dark rooms | System |
+| Slate | Soft blue-grey, calm lines | Humanist |
+| Paper | Light cream with dark text, for bright rooms | Serif |
+| Warm | Dark brown and amber | Rounded |
+
+Fonts are bundled or come with the screen's system, so nothing is downloaded and the board works offline; a system
+font looks slightly different on each device. A screen (below) can name its own theme. Quiet mode keeps its dark
+screen whatever the theme.
+
+The themes live in `themes.css`, in the same `theme` layer as the variables below, so `custom.css` still wins:
+`:root { --hb-accent: #1a73e8; }` beats every theme. To restyle only one theme, use `:root[data-theme=paper] { … }`.
 
 ## Layouts
 
@@ -63,12 +84,12 @@ Change one and it changes everywhere it is used. `1rem` is 1% of the screen widt
 
 | Variable | Default | Used for |
 |---|---|---|
-| `--hb-font` | Montserrat | All text |
-| `--hb-text`, `--hb-muted`, `--hb-past` | white, grey, dark grey | Text, week numbers, past days |
-| `--hb-bg`, `--hb-calendar-bg` | black, dark gradient | Page and calendar backgrounds |
+| `--hb-font` | the theme's | All text |
+| `--hb-text`, `--hb-muted`, `--hb-past`, `--hb-past-event` | the theme's | Text, week numbers, past days, their events |
+| `--hb-bg`, `--hb-calendar-bg` | the theme's | Page and calendar backgrounds |
 | `--hb-line`, `--hb-line-width` | light grey, `.07rem` | Grid lines |
-| `--hb-accent` | red | Today's circle |
-| `--hb-card-bg` | teal | Word, quote and joke cards |
+| `--hb-accent`, `--hb-accent-text` | the theme's | Today's circle and its number |
+| `--hb-card-bg`, `--hb-card-text` | the theme's | Word, quote and joke cards |
 | `--hb-legend-bg`, `--hb-legend-text` | | The legend strip |
 | `--hb-radius`, `--hb-gap` | Open Props `--radius-2`, `--size-2` | Corners and spacing |
 | `--hb-panel-width` | `23.8rem` | Side panel width |
@@ -85,6 +106,7 @@ is available too.
 
 | Selector | Element |
 |---|---|
+| `html[data-theme=classic\|midnight\|slate\|paper\|warm]`, `html[data-font=…]` | The theme and font showing (a screen's or a preview tab's included) |
 | `body[data-layout=left\|right\|top\|calendar\|photos]` | The whole board, by layout |
 | `[data-part=panel]` | The widget area |
 | `[data-part=clock]`, `.time`, `.date` | Clock |

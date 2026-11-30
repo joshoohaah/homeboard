@@ -11,6 +11,8 @@ const iconPath = (name) => `node_modules/@mdi/svg/svg/${name}.svg`;
 const STATIC = {
   '/': ['public/index.html', 'text/html; charset=utf-8'],
   '/board.css': ['public/board.css', 'text/css'],
+  '/themes.css': ['public/themes.css', 'text/css'],
+  '/look.js': ['public/look.js', 'text/javascript'],
   '/board.js': ['public/board.js', 'text/javascript'],
   '/sw.js': ['public/sw.js', 'text/javascript'],
   '/rotation.js': ['public/rotation.js', 'text/javascript'],

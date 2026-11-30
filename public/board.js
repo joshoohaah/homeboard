@@ -1,4 +1,5 @@
 import { screenAt } from './rotation.js';
+import { applyLook, isLightTheme, luminance, markColor } from './look.js';
 
 const POLL_MS = 60_000;
 const FADE_MS = 1500;
@@ -20,14 +21,11 @@ function icon(name) {
   node.style.setProperty('--i', `url(/icons/${name}.svg)`);
   return node;
 }
-function luminance(hex) {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-function tint(node, color) {
+/** Event colors: a dot or icon too close to the background is lightened (dark themes) or darkened (light ones). */
+function tint(node, color, light = isLightTheme()) {
   node.style.setProperty('--c', color);
   node.style.setProperty('--t', luminance(color) > 0.6 ? '#111' : '#fff');
-  node.style.setProperty('--m', luminance(color) < 0.15 ? `color-mix(in srgb, ${color}, white 45%)` : color);
+  node.style.setProperty('--m', markColor(color, light));
   return node;
 }
 const marker = (e) => (e.icon ? icon(e.icon) : el('span', 'dot'));
@@ -78,6 +76,7 @@ function applyScreen() {
   if (key !== rotation.key) rotation = { key, startedAt: Date.now() };
   const screen = screens[screenAt(screens, rotation.startedAt, Date.now())];
   document.body.dataset.screen = screen?.name ?? '';
+  if (applyLook(board.look, screen?.theme)) drawCalendar(board); // event colors depend on the theme
   const layout = screen?.layout ?? board.layout;
   const next = JSON.stringify(layout);
   if (next === layoutKey) return false;
@@ -114,7 +113,7 @@ function drawClock() {
 /** Quiet mode: only the chosen parts, dimmed. */
 function drawNight({ night, weather }, c = clockParts()) {
   const show = new Set(night.show);
-  const next = night.next && tint(el('div', 'next', el('span', 'dot'), ` ${night.next.when}  ${night.next.title}`), night.next.color);
+  const next = night.next && tint(el('div', 'next', el('span', 'dot'), ` ${night.next.when}  ${night.next.title}`), night.next.color, false); // quiet mode is always dark
   const now = weather && el('div', 'now', icon(weather.icon), ` ${weather.temp}°`);
   $('night').style.setProperty('--hb-night-brightness', night.brightness / 100);
   $('night').replaceChildren(...[

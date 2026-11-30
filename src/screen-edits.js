@@ -16,6 +16,7 @@ export const SCREEN_SETTINGS = {
   'screen-save': (config, f) => {
     const screen = {
       name: f.name?.trim(), preset: f.preset, legend: f.legend === 'on', widgets: widgetsFrom(f), seconds: Number(f.seconds),
+      ...(f.theme && { theme: f.theme }),
     };
     if (!f.was) return { ...config, screens: [...config.screens, screen] };
     const screens = config.screens.with(screenAt(config.screens, f.was), screen);
