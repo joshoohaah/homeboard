@@ -26,6 +26,8 @@ No subscription, no cloud account of ours, and your calendars stay in your house
   several in turn (calendar for 5 minutes, then full-screen photos for 1).
 - Quiet mode: up to three schedules (for example school nights and weekends) dim the screen to a clock, date, next
   event or weather, at a brightness you choose.
+- Five themes (Classic, Midnight, Slate, Paper for bright rooms, Warm), a font and an accent color, chosen on the
+  admin page with a live preview; a screen can have its own theme.
 - Restyle anything with your own CSS, built on [Open Props](https://open-props.style) design tokens. Every part has a
   stable name ([docs/CUSTOMIZE.md](docs/CUSTOMIZE.md)).
 - Screens reload by themselves after an update, and keep showing the last good data if a source or the server is
@@ -37,7 +39,7 @@ No subscription, no cloud account of ours, and your calendars stay in your house
 - One container (`ghcr.io/joshoohaah/homeboard`, amd64 and arm64), published on every change.
 - Every setting can come from compose variables, a mounted YAML/JSON file, or the admin page; compose wins and shows
   as locked on the page. Secrets can come from files (Docker secrets).
-- A password-protected admin page for calendars, layout, screens and their schedule, quiet mode, alerts, shortening rules, custom CSS/HTML,
+- A password-protected admin page for calendars, look, weather location (search by town name), layout, screens and their schedule, quiet mode, alerts, shortening rules, custom CSS/HTML,
   Google sign-ins and photos.
 - Home Assistant alerts when a source fails for too long, and again when it recovers.
 - Photos from a folder, picked from Google Photos and copied to your server, or streamed from chosen Immich albums

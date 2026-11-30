@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { deepMerge, readCompose } from './settings-sources.js';
+import { THEMES, FONTS } from './themes.js';
 
 const SOURCE_TYPES = new Set(['google', 'ics', 'static']);
 export const PRESETS = ['left', 'right', 'top', 'calendar', 'photos'];
@@ -14,6 +15,8 @@ const DEFAULT_NIGHT = {
 };
 const DEFAULT_ALERTS = { webhook: '', delayMinutes: 60 };
 const DEFAULT_IMMICH = { url: '', publicUrl: '', albums: [], people: [] };
+const DEFAULT_LOOK = { theme: 'classic', accent: '', font: '' };
+const MAX_PLACE_LENGTH = 100;
 export const MAX_IMMICH_PICKS = 100;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DEFAULT_LAYOUT = { preset: 'left', legend: true, widgets: ['clock', 'weather', 'aqi', 'forecast', 'word', 'photos'] };
@@ -59,6 +62,7 @@ function checkScreens(screens) {
     // The schedule form lists screens separated by commas, and trims each name.
     if (s.name.includes(',') || s.name !== s.name.trim()) fail(`${where}.name cannot contain commas or start or end with a space`);
     checkLayout(s, where);
+    if (s.theme !== undefined && s.theme !== '' && !THEMES.includes(s.theme)) fail(`${where}.theme must be one of ${THEMES.join(', ')}, or empty for the main theme`);
     if (!Number.isInteger(s.seconds) || s.seconds < 15 || s.seconds > 3600) fail(`${where}.seconds must be 15-3600`);
   });
   if (new Set(screens.map((s) => s.name)).size !== screens.length) fail('screen names must be unique');
@@ -115,6 +119,12 @@ function checkImmich(immich) {
   }
 }
 
+function checkLook(look) {
+  if (!THEMES.includes(look.theme)) fail(`look.theme must be one of ${THEMES.join(', ')}`);
+  if (look.accent !== '' && !HEX.test(look.accent ?? '')) fail('look.accent must be empty or a color like #aabbcc');
+  if (!FONTS.includes(look.font)) fail(`look.font must be empty or one of ${FONTS.filter(Boolean).join(', ')}`);
+}
+
 function checkAlerts(alerts) {
   const ok = alerts.webhook === '' || (/^https?:\/\//.test(alerts.webhook ?? '') && URL.canParse(alerts.webhook));
   if (!ok) fail('alerts.webhook must be empty or an http(s) URL');
@@ -136,7 +146,7 @@ export function validateConfig(raw) {
   const config = {
     ...DEFAULTS, ...raw, layout: { ...DEFAULT_LAYOUT, ...raw.layout },
     night: { ...DEFAULT_NIGHT, ...raw.night }, alerts: { ...DEFAULT_ALERTS, ...raw.alerts },
-    immich: { ...DEFAULT_IMMICH, ...raw.immich },
+    immich: { ...DEFAULT_IMMICH, ...raw.immich }, look: { ...DEFAULT_LOOK, ...raw.look },
   };
   if (!Array.isArray(config.calendars)) fail('calendars must be a list');
   config.calendars.forEach(checkCalendar);
@@ -151,6 +161,9 @@ export function validateConfig(raw) {
   const { latitude, longitude } = config.location ?? {};
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) fail('location needs latitude and longitude');
   if (!['fahrenheit', 'celsius', undefined].includes(config.location.units)) fail('location.units must be fahrenheit or celsius');
+  const { name } = config.location;
+  if (name !== undefined && (typeof name !== 'string' || name.length > MAX_PLACE_LENGTH)) fail(`location.name must be text of up to ${MAX_PLACE_LENGTH} characters`);
+  checkLook(config.look);
   for (const r of config.colorRules) {
     if (typeof r.match !== 'string' || !r.match || !HEX.test(r.color ?? '')) fail('colorRules: each needs match and color');
   }

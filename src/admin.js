@@ -4,6 +4,7 @@ import { nightHtml, alertsHtml, sourcesHtml } from './admin-ops.js';
 import { screensHtml, scheduleHtml } from './admin-screens.js';
 import { lockNote } from './admin-settings.js';
 import { immichHtml } from './admin-immich.js';
+import { lookHtml, locationHtml } from './admin-look.js';
 // Pico styles the page by its HTML; these rules only fit the compact rows and the icon picker.
 const STYLE = `body>main{max-width:72rem;margin:0 auto;padding:1.5rem 1rem}h2{margin-top:2.5rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:0 1rem}
@@ -95,7 +96,7 @@ function statusHtml(board) {
 const googleHtml = (accounts, config, token, canAdd) => `${accounts.map((a) => accountHtml(a, config, token, canAdd)).join('')}
 <h3>Another account</h3><form action="/admin/connect" class="row"><input name="account" placeholder="Short name, e.g. grandma" aria-label="Account name" required pattern="[A-Za-z0-9_\\-]+"><button>Connect</button></form>`;
 
-export async function adminHtml({ board, google, photoImport, immich, custom, version, token, compose }) {
+export async function adminHtml({ board, google, photoImport, immich, custom, version, token, compose, place }) {
   const tokens = await google.tokens();
   const { config } = board;
   const accounts = google.configured ? await accountLists(board, google, tokens) : [];
@@ -103,6 +104,8 @@ export async function adminHtml({ board, google, photoImport, immich, custom, ve
 <h2 id="calendars">Calendars on the board</h2>${calendarsHtml(config, token, compose)}
 <h2>Google accounts</h2>${google.configured ? googleHtml(accounts, config, token, !compose?.sources?.calendars) : '<p>Add google-client.json to the data folder first.</p>'}
 <h2 id="layout">Layout</h2>${layoutHtml(config, token, compose)}
+<h2 id="look">Look</h2>${lookHtml(config, token, compose)}
+<h2 id="location">Weather location</h2>${await locationHtml(config, token, compose, place)}
 <h2 id="screens">Screens</h2>${screensHtml(config, token, compose)}
 <h2 id="schedule">Screen schedule</h2>${scheduleHtml(config, token, compose)}
 <h2 id="night">Quiet mode</h2>${nightHtml(config.night, token, compose)}

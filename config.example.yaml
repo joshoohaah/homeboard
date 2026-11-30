@@ -8,6 +8,12 @@ location:
   latitude: 40.71
   longitude: -74.01
   units: fahrenheit            # or celsius
+  # name: Home                 # shown on the admin page
+
+# look:
+#   theme: classic             # classic, midnight, slate, paper, warm
+#   accent: "#2563eb"          # today's circle; leave out for the theme's
+#   font: serif                # montserrat, system, rounded, humanist, geometric, serif, slab, mono
 
 # timeZone: America/Chicago    # IANA name
 # weeks: 3                     # 1-6, current week first

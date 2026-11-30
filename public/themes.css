@@ -1,0 +1,108 @@
+/* Built-in themes (spec 007): colors, backgrounds and a font per theme. The page sets <html data-theme=NAME>.
+ board.css imports this file into the `theme` layer, so custom.css (unlayered) still wins:
+ `:root { --hb-accent: … }` beats every theme. Each theme sets every variable below; a test checks that and the
+ text contrast. */
+:root, :root[data-theme=classic] {
+  --hb-tone: dark;
+  --hb-font: Montserrat, var(--font-sans);
+  --hb-text: #fff;
+  --hb-muted: #aaa;
+  --hb-past: #8a8a8a; /* was #777, below 4.5:1 on the navy */
+  --hb-past-event: #bbb;
+  --hb-bg: #000;
+  --hb-calendar-bg: linear-gradient(90deg, transparent, #0c1a33 140%), linear-gradient(0deg, #2b0204, #170d1a 60%, #1c1220);
+  --hb-line: #cfcfd6;
+  --hb-accent: #c90c0f;
+  --hb-accent-text: #fff;
+  --hb-card-bg: #1f5454;
+  --hb-card-text: #fff;
+  --hb-legend-bg: #ffffff1c;
+  --hb-legend-text: #cfcbd2;
+  --hb-overlay-bg: #000000a6;
+}
+
+:root[data-theme=midnight] {
+  --hb-tone: dark;
+  --hb-font: var(--font-system-ui);
+  --hb-text: #f2f4f8;
+  --hb-muted: #a3abba;
+  --hb-past: #858d9b;
+  --hb-past-event: #9aa2b0;
+  --hb-bg: #000;
+  --hb-calendar-bg: #000;
+  --hb-line: #2c3340;
+  --hb-accent: #2563eb;
+  --hb-accent-text: #fff;
+  --hb-card-bg: #111827;
+  --hb-card-text: #e5e7eb;
+  --hb-legend-bg: #ffffff12;
+  --hb-legend-text: #c7ccd6;
+  --hb-overlay-bg: #000000b8;
+}
+
+:root[data-theme=slate] {
+  --hb-tone: dark;
+  --hb-font: var(--font-humanist);
+  --hb-text: #e8edf3;
+  --hb-muted: #a9b4c4;
+  --hb-past: #98a3b3;
+  --hb-past-event: #a9b4c4;
+  --hb-bg: #1c232d;
+  --hb-calendar-bg: linear-gradient(180deg, #252e3b, #1c232d);
+  --hb-line: #3a4656;
+  --hb-accent: #47729f;
+  --hb-accent-text: #fff;
+  --hb-card-bg: #2b3646;
+  --hb-card-text: #e8edf3;
+  --hb-legend-bg: #ffffff10;
+  --hb-legend-text: #c9d2de;
+  --hb-overlay-bg: #1c232dcc;
+}
+
+:root[data-theme=paper] {
+  --hb-tone: light;
+  --hb-font: var(--font-transitional);
+  --hb-text: #2a2824;
+  --hb-muted: #615c52;
+  --hb-past: #6e695e;
+  --hb-past-event: #3d3a34; /* drawn at 60% opacity */
+  --hb-bg: #f3eee3;
+  --hb-calendar-bg: #faf7f0;
+  --hb-line: #d6cdbb;
+  --hb-accent: #a8401a;
+  --hb-accent-text: #fff;
+  --hb-card-bg: #e6decb;
+  --hb-card-text: #2a2824;
+  --hb-legend-bg: #0000000d;
+  --hb-legend-text: #4a463e;
+  --hb-overlay-bg: #f3eee3e0;
+}
+
+:root[data-theme=warm] {
+  --hb-tone: dark;
+  --hb-font: var(--font-rounded-sans);
+  --hb-text: #f4eadc;
+  --hb-muted: #c8b296;
+  --hb-past: #ab977e;
+  --hb-past-event: #bba68c;
+  --hb-bg: #1d1611;
+  --hb-calendar-bg: linear-gradient(180deg, #2a2019, #1d1611);
+  --hb-line: #4a3a2c;
+  --hb-accent: #e08a1e;
+  --hb-accent-text: #1d1611;
+  --hb-card-bg: #3a2b1f;
+  --hb-card-text: #f4eadc;
+  --hb-legend-bg: #ffffff10;
+  --hb-legend-text: #e0cdb5;
+  --hb-overlay-bg: #1d1611cc;
+}
+
+/* A font chosen on the admin page replaces the theme's (later rules win at equal specificity). */
+:root[data-font=montserrat] { --hb-font: Montserrat, var(--font-sans); }
+:root[data-font=system] { --hb-font: var(--font-system-ui); }
+:root[data-font=rounded] { --hb-font: var(--font-rounded-sans); }
+:root[data-font=humanist] { --hb-font: var(--font-humanist); }
+:root[data-font=geometric] { --hb-font: var(--font-geometric-humanist); }
+:root[data-font=serif] { --hb-font: var(--font-transitional); }
+:root[data-font=slab] { --hb-font: var(--font-slab-serif); }
+:root[data-font=mono] { --hb-font: var(--font-monospace-code); }
