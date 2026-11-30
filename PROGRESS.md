@@ -14,6 +14,13 @@ Template for each entry:
 - **Traps:** anything surprising that cost time (also add to CLAUDE.md › Gotchas if durable)
 -->
 
+## 2026-11-30 — Photos from Immich
+- **Goal:** show chosen Immich albums and people, streamed live (docs/specs/006-immich-photos.md).
+- **Done:** src/immich.js (client, internal then public address, no redirects), src/immich-photos.js (key in data/immich-key, list, previews), src/admin-immich.js; hourly list in the board cache; HOMEBOARD_IMMICH_* variables; README, DEPLOY, examples. Branched from main, so independent of PR #6.
+- **Verified:** `bash scripts/verify.sh` (35 Immich tests); demo against a fake Immich v3.3.5: album saved, 2 photos added beside 3 local ones, resized to 1200 px, key on every request.
+- **Next:** try it on the real Immich v3.3.5 (confirm newest-first order); set the version after PR #6 (0.4.0) merges.
+- **Traps:** v3 albums no longer carry assets (search with filter.albumIds); fetch sends custom headers across redirects, hence `redirect: 'manual'`.
+
 ## 2026-11-27 — Configuration from compose
 - **Goal:** run fully from docker compose (docs/specs/003-compose-configuration.md).
 - **Done:** HOMEBOARD_* variables, CONFIG_FILE (YAML/JSON), _FILE secrets, locked fields on the admin page, readable startup errors; README and DEPLOY rewritten; version 0.3.0.

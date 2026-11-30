@@ -35,7 +35,8 @@ No subscription, no cloud account of ours, and your calendars stay in your house
 - A password-protected admin page for calendars, layout, quiet mode, alerts, shortening rules, custom CSS/HTML,
   Google sign-ins and photos.
 - Home Assistant alerts when a source fails for too long, and again when it recovers.
-- Photos from a folder, or picked from Google Photos and copied to your server.
+- Photos from a folder, picked from Google Photos and copied to your server, or streamed from chosen Immich albums
+  and people.
 
 ## Quick start (Docker)
 
@@ -96,7 +97,7 @@ account, so connect that account, or use color rules.
 
 ## What it connects to
 
-Only the services you use: Google (calendars, photos), your iCal links, Open-Meteo (weather and air quality, no key),
+Only the services you use: Google (calendars, photos), your Immich server, your iCal links, Open-Meteo (weather and air quality, no key),
 Merriam-Webster (word of the day), ZenQuotes (quote), JokeAPI in safe mode (joke), and your Home Assistant webhook.
 There is no telemetry.
 
