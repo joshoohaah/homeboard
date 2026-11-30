@@ -2,7 +2,9 @@ import { readFile } from 'node:fs/promises';
 import { deepMerge, readCompose } from './settings-sources.js';
 
 const SOURCE_TYPES = new Set(['google', 'ics', 'static']);
-export const PRESETS = ['left', 'right', 'top', 'calendar'];
+export const PRESETS = ['left', 'right', 'top', 'calendar', 'photos'];
+export const MAX_SCREENS = 6;
+export const SCHEDULE_ROWS = 3;
 export const WIDGETS = ['clock', 'weather', 'aqi', 'forecast', 'word', 'quote', 'joke', 'photos', 'custom'];
 export const NIGHT_PARTS = ['clock', 'date', 'next', 'weather'];
 export const WINDOW_ROWS = 3;
@@ -17,7 +19,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DEFAULT_LAYOUT = { preset: 'left', legend: true, widgets: ['clock', 'weather', 'aqi', 'forecast', 'word', 'photos'] };
 const DEFAULTS = {
   title: 'Homeboard', weeks: 3, weekStart: 'monday', timeFormat: 'short',
-  refreshMinutes: 5, photoSeconds: 30, colorRules: [], shorten: [], calendars: [],
+  refreshMinutes: 5, photoSeconds: 30, colorRules: [], shorten: [], calendars: [], screens: [], schedule: [],
 };
 const HEX = /^#[0-9a-f]{6}$/i;
 const MAX_RULE_LENGTH = 200;
@@ -35,13 +37,47 @@ function checkCalendar(cal, i) {
   if (cal.icon && !/^[a-z0-9-]+$/.test(cal.icon)) fail(`${where} icon must be an MDI icon name`);
 }
 
-function checkLayout(layout) {
-  if (!PRESETS.includes(layout.preset)) fail(`layout.preset must be one of ${PRESETS.join(', ')}`);
-  if (typeof layout.legend !== 'boolean') fail('layout.legend must be true or false');
+function checkLayout(layout, where = 'layout') {
+  if (!PRESETS.includes(layout.preset)) fail(`${where}.preset must be one of ${PRESETS.join(', ')}`);
+  if (typeof layout.legend !== 'boolean') fail(`${where}.legend must be true or false`);
   const { widgets } = layout;
   if (!Array.isArray(widgets) || widgets.some((w) => !WIDGETS.includes(w)) || new Set(widgets).size !== widgets.length) {
-    fail(`layout.widgets must list each of ${WIDGETS.join(', ')} at most once`);
+    fail(`${where}.widgets must list each of ${WIDGETS.join(', ')} at most once`);
   }
+  if (layout.preset === 'photos' && !widgets.includes('photos')) fail(`${where}: the photos preset needs the photos widget`);
+}
+
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+/** Named layouts that the schedule shows (spec 005). */
+function checkScreens(screens) {
+  if (!Array.isArray(screens) || screens.length > MAX_SCREENS) fail(`screens must be a list of up to ${MAX_SCREENS}`);
+  screens.forEach((s, i) => {
+    const where = `screens[${i}]`;
+    if (!isObject(s)) fail(`${where} must be a screen like { name, preset, legend, widgets, seconds }`);
+    if (typeof s.name !== 'string' || !s.name.trim() || s.name.length > MAX_NAME_LENGTH) fail(`${where} needs a name of up to ${MAX_NAME_LENGTH} characters`);
+    // The schedule form lists screens separated by commas, and trims each name.
+    if (s.name.includes(',') || s.name !== s.name.trim()) fail(`${where}.name cannot contain commas or start or end with a space`);
+    checkLayout(s, where);
+    if (!Number.isInteger(s.seconds) || s.seconds < 15 || s.seconds > 3600) fail(`${where}.seconds must be 15-3600`);
+  });
+  if (new Set(screens.map((s) => s.name)).size !== screens.length) fail('screen names must be unique');
+}
+
+/** When screens show: like quiet windows, but equal times mean all day. */
+function checkSchedule(schedule, screens) {
+  if (!Array.isArray(schedule) || schedule.length > SCHEDULE_ROWS) fail(`schedule must be a list of up to ${SCHEDULE_ROWS}`);
+  const names = new Set(screens.map((s) => s.name));
+  schedule.forEach((row, i) => {
+    const where = `schedule[${i}]`;
+    if (!isObject(row)) fail(`${where} must be a row like { days, start, end, screens }`);
+    const days = Array.isArray(row.days) ? row.days : [];
+    if (!days.length || days.some((d) => !Number.isInteger(d) || d < 0 || d > 6)) fail(`${where} needs days (0 = Sunday to 6 = Saturday)`);
+    if (!HHMM.test(row.start ?? '') || !HHMM.test(row.end ?? '')) fail(`${where} needs start and end times like 06:30`);
+    if (!Array.isArray(row.screens) || !row.screens.length) fail(`${where} needs at least one screen`);
+    const unknown = row.screens.filter((n) => !names.has(n));
+    if (unknown.length) fail(`${where} names a screen that does not exist: ${unknown.join(', ')}`);
+  });
 }
 
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -119,6 +155,8 @@ export function validateConfig(raw) {
     if (typeof r.match !== 'string' || !r.match || !HEX.test(r.color ?? '')) fail('colorRules: each needs match and color');
   }
   checkLayout(config.layout);
+  checkScreens(config.screens);
+  checkSchedule(config.schedule, config.screens);
   checkNight(config.night);
   checkAlerts(config.alerts);
   checkImmich(config.immich);

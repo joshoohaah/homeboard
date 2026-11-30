@@ -4,8 +4,8 @@ import { timeZoneField } from './admin-ops.js';
 
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const hidden = (fields) => Object.entries(fields).map(([k, v]) => `<input type="hidden" name="${k}" value="${esc(v)}">`).join('');
-const option = (value, label, current) => `<option value="${esc(value)}"${value === current ? ' selected' : ''}>${esc(label)}</option>`;
-const checked = (on) => (on ? ' checked' : '');
+export const option = (value, label, current) => `<option value="${esc(value)}"${value === current ? ' selected' : ''}>${esc(label)}</option>`;
+export const checked = (on) => (on ? ' checked' : '');
 
 /** Attributes for an input whose setting compose controls. */
 export const locker = (compose) => (path) => {
@@ -18,14 +18,14 @@ export function lockNote(compose, paths) {
   return set.length ? `<p><small>🔒 Set in compose, change it there: ${set.map((p) => `<code>${esc(p)}</code> (${esc(compose.sources[p])})`).join(', ')}</small></p>` : '';
 }
 
-const PRESET_LABELS = { left: 'Side panel on the left', right: 'Side panel on the right', top: 'Top bar', calendar: 'Calendar only' };
+export const PRESET_LABELS = { left: 'Side panel on the left', right: 'Side panel on the right', top: 'Top bar', calendar: 'Calendar only', photos: 'Full-screen photos' };
 const WIDGET_LABELS = {
   clock: 'Clock and date', weather: 'Weather now', aqi: 'Air quality', forecast: '3-day forecast', word: 'Word of the day',
   quote: 'Quote of the day', joke: 'Joke of the day', photos: 'Photos', custom: 'Custom HTML (below)',
 };
 const DOCS = 'https://github.com/joshoohaah/homeboard/blob/main/docs/CUSTOMIZE.md';
 
-function widgetRows(widgets, lock) {
+export function widgetRows(widgets, lock = '') {
   return WIDGETS.map((w) => {
     const at = widgets.indexOf(w);
     return `<tr><td><label><input type="checkbox" name="show-${w}"${checked(at >= 0)}${lock}> ${WIDGET_LABELS[w]}</label></td>

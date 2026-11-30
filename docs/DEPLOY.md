@@ -91,7 +91,7 @@ caught.
 | `HOMEBOARD_WEEKS` | `3` | Weeks shown, 1-6 |
 | `HOMEBOARD_WEEK_START` | `monday` | Or `sunday` |
 | `HOMEBOARD_TIME_FORMAT` | `short` | `6p`, or `long` for `6:00pm` |
-| `HOMEBOARD_LAYOUT` | `left` | `left`, `right`, `top` or `calendar` |
+| `HOMEBOARD_LAYOUT` | `left` | `left`, `right`, `top`, `calendar` or `photos` (full-screen photos; needs the `photos` widget) |
 | `HOMEBOARD_WIDGETS` | `clock,weather,aqi,forecast,word,photos` | In order; also `quote`, `joke`, `custom` |
 | `HOMEBOARD_LEGEND` | `true` | Calendar legend on or off |
 | `HOMEBOARD_QUIET` | `true` | Quiet mode on a schedule |
@@ -139,6 +139,8 @@ The file uses the same names as `data/config.json`. Everything is optional; see
 | `timeZone`, `weeks`, `weekStart`, `timeFormat` | `America/Chicago`, `3`, `monday`, `short` | As the variables above |
 | `refreshMinutes`, `photoSeconds` | `5`, `30` | As the variables above |
 | `layout` | `{ preset: left, legend: true, widgets: [clock, weather] }` | Layout and widgets in order |
+| `screens` | `{ name: photos, preset: photos, legend: false, widgets: [photos, clock], seconds: 60 }` | Up to 6 named layouts for the schedule; each shows for `seconds` (15-3600) per turn. Names: unique, no commas |
+| `schedule` | `{ days: [1, 2, 3, 4, 5], start: "06:30", end: "08:30", screens: [mornings] }` | Up to 3 rows; the first that matches shows its screens in turn. Equal times mean all day |
 | `night` | `{ enabled: true, brightness: 40, show: [clock, next], windows: [...] }` | Quiet mode; a window is `{ days: [0-6], start: "21:30", end: "06:30" }`, 0 = Sunday |
 | `alerts` | `{ delayMinutes: 60 }` | Keep the webhook in a secret file |
 | `immich` | `{ url: "http://192.168.1.10:2283", publicUrl: "", albums: [ID, ...], people: [ID, ...] }` | Immich photos; the key goes in a secret file |
@@ -218,6 +220,16 @@ Use a **second SD card** so the old card is an instant way back.
 
 3. Once, open `https://board.YOURDOMAIN/?key=DISPLAY_KEY` in that browser. The cookie lasts a year. The domain and a
    local address such as `http://NAS:8480` each need their own first visit.
+
+**Offline copy.** Over HTTPS, the screen's browser keeps a saved copy of the board, its icons and the 50 most recent
+photos. If the Pi restarts while the server or network is down (or the proxy answers 502, 503 or 504), it shows that
+copy with "Board server unreachable: showing saved data", and goes back to live data once the server answers. It
+always asks the server first, so it never hides an update. Plain `http://` addresses (other than localhost) do not
+get the copy: browsers allow it only on HTTPS. Do not start Chromium with `--incognito`, which throws the copy away.
+Changing `DISPLAY_KEY` cuts a screen off: the next time it reaches the server and is refused, it deletes its copy.
+To clear it, open the board in a normal Chromium window, then **Settings > Privacy and security > Site settings >
+View permissions and data stored across sites**, find the board's domain and delete its data. Then open the
+`?key=` link again.
 
 The board scales to the screen's width and is laid out for 16:9 landscape. Updates reach the screen by themselves;
 the Pi only needs a reboot for its own updates. Turning the monitor itself off at night needs Home Assistant or

@@ -1,8 +1,16 @@
 import { rename, writeFile } from 'node:fs/promises';
-import { validateConfig, canonicalZone, WIDGETS, NIGHT_PARTS, WINDOW_ROWS } from './config.js';
+import { validateConfig, canonicalZone, NIGHT_PARTS, WINDOW_ROWS } from './config.js';
 import { deletePath, getPath, setPath } from './settings-sources.js';
+import { SCREEN_SETTINGS, widgetsFrom } from './screen-edits.js';
 
-const LIST_LOCKS = { calendars: 'Calendars', shorten: 'Shortening rules' };
+const LIST_LOCKS = { calendars: 'Calendars', shorten: 'Shortening rules', screens: 'Screens', schedule: 'Schedule rows' };
+/** Which compose-lockable list an action edits, if any. */
+const LIST_OF = (action, isCalendar) => {
+  if (isCalendar) return 'calendars';
+  if (action.startsWith('shorten')) return 'shorten';
+  if (action.startsWith('screen')) return 'screens';
+  return action === 'schedule' ? 'schedule' : null;
+};
 
 const at = (list, name) => {
   const i = list.findIndex((c) => c.name === name);
@@ -31,13 +39,9 @@ export const SETTINGS = {
   layout: (config, f) => ({
     ...config,
     weeks: Number(f.weeks), weekStart: f.weekStart, timeFormat: f.timeFormat, timeZone: canonicalZone(f.timeZone),
-    layout: {
-      preset: f.preset, legend: f.legend === 'on',
-      widgets: WIDGETS.filter((w) => f[`show-${w}`] === 'on')
-        .map((w, i) => [w, Number(f[`order-${w}`]) || i + 100])
-        .toSorted((a, b) => a[1] - b[1]).map(([w]) => w),
-    },
+    layout: { preset: f.preset, legend: f.legend === 'on', widgets: widgetsFrom(f) },
   }),
+  ...SCREEN_SETTINGS,
   night: (config, f) => ({
     ...config,
     night: {
@@ -100,8 +104,12 @@ export class ConfigStore {
     if (fields.icon?.trim() && !(await this.iconExists(fields.icon.trim()))) throw new Error(`There is no icon called "${fields.icon.trim()}"`);
     const { config } = this.board;
     const locks = Object.keys(this.compose.sources);
-    const list = isCalendar ? 'calendars' : action.startsWith('shorten') ? 'shorten' : null;
+    const list = LIST_OF(action, isCalendar);
     if (list && locks.includes(list)) throw new Error(`${LIST_LOCKS[list]} are set in compose (${this.compose.sources[list]})`);
+    const renamesScreen = action === 'screen-save' && fields.was && fields.was !== fields.name?.trim();
+    if (renamesScreen && locks.includes('schedule') && config.schedule.some((r) => r.screens.includes(fields.was))) {
+      throw new Error(`The schedule in compose (${this.compose.sources.schedule}) uses "${fields.was}"; rename it there too, then here`);
+    }
     const edited = isCalendar
       ? { ...config, calendars: EDITS[action](config.calendars, fields) }
       : SETTINGS[action](config, fields);

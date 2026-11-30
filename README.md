@@ -19,20 +19,25 @@ No subscription, no cloud account of ours, and your calendars stay in your house
 - Past days of the current week stay visible, dimmed.
 
 **Screen**
-- Four layouts: side panel left or right, top bar, or calendar only. You choose which widgets show and in what order:
-  clock, weather now, air quality, 3-day forecast, word, quote and joke of the day, photos, and your own HTML.
+- Five layouts: side panel left or right, top bar, calendar only, or full-screen photos. You choose which widgets show
+  and in what order: clock, weather now, air quality, 3-day forecast, word, quote and joke of the day, photos, and your
+  own HTML.
+- Screens on a schedule: named layouts for chosen days and hours (a weather-heavy screen on school mornings), or
+  several in turn (calendar for 5 minutes, then full-screen photos for 1).
 - Quiet mode: up to three schedules (for example school nights and weekends) dim the screen to a clock, date, next
   event or weather, at a brightness you choose.
 - Restyle anything with your own CSS, built on [Open Props](https://open-props.style) design tokens. Every part has a
   stable name ([docs/CUSTOMIZE.md](docs/CUSTOMIZE.md)).
 - Screens reload by themselves after an update, and keep showing the last good data if a source or the server is
   down. The board shows a notice when something has not updated for an hour.
+- Over HTTPS, a screen keeps a saved copy of the board and its 50 most recent photos, so it still shows the board
+  if it restarts while the server is down.
 
 **Running it**
 - One container (`ghcr.io/joshoohaah/homeboard`, amd64 and arm64), published on every change.
 - Every setting can come from compose variables, a mounted YAML/JSON file, or the admin page; compose wins and shows
   as locked on the page. Secrets can come from files (Docker secrets).
-- A password-protected admin page for calendars, layout, quiet mode, alerts, shortening rules, custom CSS/HTML,
+- A password-protected admin page for calendars, layout, screens and their schedule, quiet mode, alerts, shortening rules, custom CSS/HTML,
   Google sign-ins and photos.
 - Home Assistant alerts when a source fails for too long, and again when it recovers.
 - Photos from a folder, picked from Google Photos and copied to your server, or streamed from chosen Immich albums
@@ -117,6 +122,7 @@ There is no telemetry.
 | "Open this board with its ?key= link first" | Open `/?key=DISPLAY_KEY` once in that browser (per address: IP and domain count separately) |
 | Google: `redirect_uri_mismatch` | Add `PUBLIC_URL/admin/oauth/callback` exactly to the Google client |
 | Google sign-in stops working after 7 days | The Google consent screen is still in Testing: publish it |
+| "Board server unreachable: showing saved data" | The screen cannot reach the server (or the proxy says the container is down) and shows its saved copy; it returns to live data by itself |
 | "Not updating: Name" on the board | That source failed for over an hour; the admin page's **Status** shows the error |
 | Saving on the admin page fails with a permission error | The `data` folder must be writable by the container user (568 on TrueNAS) |
 | A setting can't be changed on the admin page | It is set in compose; **Configuration** at the bottom of the page shows where |
