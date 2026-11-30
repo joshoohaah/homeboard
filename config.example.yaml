@@ -38,6 +38,12 @@ location:
 # alerts:
 #   delayMinutes: 60           # the webhook is a secret: use HOMEBOARD_ALERTS_WEBHOOK_FILE
 
+# immich:                      # photos from Immich v3.2+; the key is a secret: use HOMEBOARD_IMMICH_API_KEY_FILE
+#   url: http://192.168.1.10:2283
+#   publicUrl: https://photos.example.com   # tried when url fails
+#   albums: []                 # album IDs; easier to tick them on the admin page
+#   people: []                 # person IDs
+
 calendars:
   # Google: "account" is a short name you connect once on the admin page; "calendar" is its name or ID there.
   - { name: Parent, type: google, account: parent, calendar: parent@example.com, color: "#e67c73", icon: heart-circle }

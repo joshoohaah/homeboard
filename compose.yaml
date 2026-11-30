@@ -23,6 +23,9 @@ services:
       ADMIN_PASSWORD_FILE: /run/secrets/admin_password
       DISPLAY_KEY_FILE: /run/secrets/display_key
       HOMEBOARD_ALERTS_WEBHOOK_FILE: /run/secrets/ha_webhook   # optional
+      # Immich photos (optional): the address, then pick albums and people on the admin page.
+      # HOMEBOARD_IMMICH_URL: http://192.168.1.10:2283
+      # HOMEBOARD_IMMICH_API_KEY_FILE: /run/secrets/immich_key
     secrets: [admin_password, display_key, ha_webhook]
     volumes:
       - /mnt/POOL/apps/homeboard/data:/data                        # admin changes, Google sign-ins, custom.css

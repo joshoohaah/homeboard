@@ -112,12 +112,18 @@ const VARIABLES = {
   HOMEBOARD_QUIET_SHOW: ['night.show', (n, t) => list(t.toLowerCase())],
   HOMEBOARD_QUIET_BRIGHTNESS: ['night.brightness', number],
   HOMEBOARD_ALERTS_DELAY_MINUTES: ['alerts.delayMinutes', number],
+  HOMEBOARD_IMMICH_URL: ['immich.url', (n, t) => t.trim()],
+  HOMEBOARD_IMMICH_PUBLIC_URL: ['immich.publicUrl', (n, t) => t.trim()],
+  HOMEBOARD_IMMICH_ALBUMS: ['immich.albums', (n, t) => list(t)],
+  HOMEBOARD_IMMICH_PEOPLE: ['immich.people', (n, t) => list(t)],
 };
-export const VARIABLE_NAMES = [...Object.keys(VARIABLES), 'HOMEBOARD_ALERTS_WEBHOOK'];
+// Secrets that are not settings: read by name where they are used, never stored in the config.
+const SECRET_VARIABLES = ['HOMEBOARD_IMMICH_API_KEY', 'HOMEBOARD_IMMICH_API_KEY_FILE'];
+export const VARIABLE_NAMES = [...Object.keys(VARIABLES), 'HOMEBOARD_ALERTS_WEBHOOK', 'HOMEBOARD_IMMICH_API_KEY'];
 
 /** @returns {{ settings: object, sources: Record<string, string> }} sources maps setting path -> variable */
 export function readVariables(env) {
-  const known = new Set([...VARIABLE_NAMES, 'HOMEBOARD_ALERTS_WEBHOOK_FILE', 'HOMEBOARD_COMMIT']);
+  const known = new Set([...VARIABLE_NAMES, ...SECRET_VARIABLES, 'HOMEBOARD_ALERTS_WEBHOOK_FILE', 'HOMEBOARD_COMMIT']);
   const unknown = Object.keys(env).filter((k) => k.startsWith('HOMEBOARD_') && !known.has(k));
   if (unknown.length) fail(`unknown variable ${unknown.join(', ')}; see docs/DEPLOY.md for the list`);
   const entries = Object.entries(VARIABLES).filter(([name]) => env[name] !== undefined && env[name] !== '')

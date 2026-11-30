@@ -60,6 +60,14 @@ export const SETTINGS = {
       delayMinutes: Number(f.delayMinutes),
     },
   }),
+  immich: (config, f) => ({
+    ...config, immich: { ...config.immich, url: f.url?.trim() ?? '', publicUrl: f.publicUrl?.trim() ?? '' },
+  }),
+  // Only ticked boxes are sent; the form lists every album and person Immich returned.
+  'immich-pick': (config, f) => {
+    const ticked = (prefix) => Object.keys(f).filter((k) => k.startsWith(prefix) && f[k] === 'on').map((k) => k.slice(prefix.length));
+    return { ...config, immich: { ...config.immich, albums: ticked('album-'), people: ticked('person-') } };
+  },
   'shorten-add': (config, f) => ({
     ...config,
     shorten: [...config.shorten, {

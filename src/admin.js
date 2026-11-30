@@ -3,6 +3,7 @@ import { esc, hidden, layoutHtml, shortenHtml, customHtml } from './admin-settin
 import { nightHtml, alertsHtml, sourcesHtml } from './admin-ops.js';
 import { screensHtml, scheduleHtml } from './admin-screens.js';
 import { lockNote } from './admin-settings.js';
+import { immichHtml } from './admin-immich.js';
 // Pico styles the page by its HTML; these rules only fit the compact rows and the icon picker.
 const STYLE = `body>main{max-width:72rem;margin:0 auto;padding:1.5rem 1rem}h2{margin-top:2.5rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:0 1rem}
@@ -94,7 +95,7 @@ function statusHtml(board) {
 const googleHtml = (accounts, config, token, canAdd) => `${accounts.map((a) => accountHtml(a, config, token, canAdd)).join('')}
 <h3>Another account</h3><form action="/admin/connect" class="row"><input name="account" placeholder="Short name, e.g. grandma" aria-label="Account name" required pattern="[A-Za-z0-9_\\-]+"><button>Connect</button></form>`;
 
-export async function adminHtml({ board, google, photoImport, custom, version, token, compose }) {
+export async function adminHtml({ board, google, photoImport, immich, custom, version, token, compose }) {
   const tokens = await google.tokens();
   const { config } = board;
   const accounts = google.configured ? await accountLists(board, google, tokens) : [];
@@ -109,6 +110,7 @@ export async function adminHtml({ board, google, photoImport, custom, version, t
 <h2 id="shorten">Shorter titles</h2>${shortenHtml(config, board.titles(), token, compose)}
 <h2 id="custom">Custom style and HTML</h2>${customHtml(custom, token)}
 <h2>Google Photos</h2>${photosHtml(Boolean(tokens[PHOTOS_ACCOUNT]), google, photoImport)}
+${immich ? `<h2 id="immich">Immich photos</h2>${await immichHtml({ settings: config.immich, immich, token, compose })}` : ''}
 <h2 id="sources">Configuration</h2>${sourcesHtml(compose)}
 <h2>Status</h2>${statusHtml(board)}`);
 }

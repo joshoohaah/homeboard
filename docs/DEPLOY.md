@@ -48,7 +48,24 @@ Access is read-only. Sign-ins are stored in `data/google-tokens.json`, so keep t
 8. Photos: press **Connect Google Photos**, then **Add photos**. Pick in Google Photos while signed in to that same
    account and press Done; the board copies them to `data/imported-photos` (up to 2000 per pick). Google no longer
    lets apps follow an album, so pick again to add newer photos. Or put pictures in the `/photos` folder (JPG, PNG,
-   WebP, AVIF, GIF; HEIC is skipped).
+   WebP, AVIF, GIF; HEIC is skipped), or show albums and people from Immich (next section).
+
+### Photos from Immich
+
+The board can show photos from chosen Immich albums and recognized people. They stream from Immich through the board
+(the board resizes each one; nothing is copied, and the screen never sees your Immich address or key). New photos in a
+chosen album show within the hour. Needs Immich v3.2 or later.
+
+1. In Immich, open **Account settings > API keys > New API key** and give it only these permissions: `album.read`,
+   `asset.read`, `asset.view`, `person.read`.
+2. On the admin page under **Immich photos**, enter the address the board's container can reach Immich at (on TrueNAS
+   often `http://YOUR-NAS-IP:2283`), optionally a public address tried when the first fails, and the key. Or set them
+   in compose: `HOMEBOARD_IMMICH_URL`, `HOMEBOARD_IMMICH_PUBLIC_URL` and `HOMEBOARD_IMMICH_API_KEY_FILE`.
+3. Tick albums and people and press **Save choices**. A photo shows if it is in any ticked album or has any ticked
+   person; videos and archived photos are skipped, and the board keeps the newest 5000.
+
+If Immich is down, the board keeps the last list it got and shows local and Google photos as usual; **Status** shows
+`immich` with the error. The key saved on the admin page lives in `data/immich-key`; a key from compose wins.
 
 ### Settings reference
 
@@ -84,6 +101,10 @@ caught.
 | `HOMEBOARD_ALERTS_WEBHOOK` | `http://ha:8123/api/webhook/…` | Home Assistant webhook (a secret: prefer `_FILE`) |
 | `HOMEBOARD_ALERTS_DELAY_MINUTES` | `60` | Minutes of failure before an alert, 5-1440 |
 | `HOMEBOARD_REFRESH_MINUTES`, `HOMEBOARD_PHOTO_SECONDS` | `5`, `30` | How often sources update; how long each photo shows |
+| `HOMEBOARD_IMMICH_URL` | `http://192.168.1.10:2283` | Immich address the container can reach |
+| `HOMEBOARD_IMMICH_PUBLIC_URL` | `https://photos.example.com` | Tried when the first address fails |
+| `HOMEBOARD_IMMICH_ALBUMS`, `HOMEBOARD_IMMICH_PEOPLE` | `3f2a…-…, 9b1c…-…` | Immich album and person IDs, comma-separated (easier: tick them on the admin page) |
+| `HOMEBOARD_IMMICH_API_KEY` | | Immich API key (a secret: prefer `_FILE`); wins over the key saved on the admin page |
 
 Server settings, never on the admin page:
 
@@ -96,8 +117,8 @@ Server settings, never on the admin page:
 | `DATA_DIR`, `PHOTO_DIR`, `PORT` | `/data`, `/photos`, `8080` | Paths and port inside the container |
 | `TZ` | `America/Chicago` | Fallback time zone when `HOMEBOARD_TIMEZONE` and the admin page set none |
 
-**Secrets from files:** `ADMIN_PASSWORD_FILE`, `DISPLAY_KEY_FILE`, `GOOGLE_CLIENT_SECRET_FILE` and
-`HOMEBOARD_ALERTS_WEBHOOK_FILE` read the value from a file, as compose `secrets:` provide. Set either the variable or
+**Secrets from files:** `ADMIN_PASSWORD_FILE`, `DISPLAY_KEY_FILE`, `GOOGLE_CLIENT_SECRET_FILE`,
+`HOMEBOARD_ALERTS_WEBHOOK_FILE` and `HOMEBOARD_IMMICH_API_KEY_FILE` read the value from a file, as compose `secrets:` provide. Set either the variable or
 its `_FILE`, not both; an empty file is an error.
 
 Always on the admin page: quiet mode's **Right now** override, custom CSS and HTML, Google sign-ins and photos.
@@ -122,6 +143,7 @@ The file uses the same names as `data/config.json`. Everything is optional; see
 | `schedule` | `{ days: [1, 2, 3, 4, 5], start: "06:30", end: "08:30", screens: [mornings] }` | Up to 3 rows; the first that matches shows its screens in turn. Equal times mean all day |
 | `night` | `{ enabled: true, brightness: 40, show: [clock, next], windows: [...] }` | Quiet mode; a window is `{ days: [0-6], start: "21:30", end: "06:30" }`, 0 = Sunday |
 | `alerts` | `{ delayMinutes: 60 }` | Keep the webhook in a secret file |
+| `immich` | `{ url: "http://192.168.1.10:2283", publicUrl: "", albums: [ID, ...], people: [ID, ...] }` | Immich photos; the key goes in a secret file |
 | `calendars` | see below | The calendars, in legend order |
 | `colorRules` | `{ match: soccer, color: "#f6bf26", calendar: Parent }` | A title containing `match` gets the color; `calendar` is optional |
 | `shorten` | `{ match: "Varsity ", replace: "V ", regex: false, calendar: Team }` | Find and replace in titles, in order |
