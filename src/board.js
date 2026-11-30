@@ -7,6 +7,7 @@ import { fetchIcs } from './ics.js';
 import { fetchWeather, fetchAqi, fetchWord, fetchQuote, fetchJoke } from './feeds.js';
 
 const WARN_AFTER_MS = 60 * 60_000;
+const IMMICH_EVERY_MS = 60 * 60_000;
 
 /** Fetches every source independently and keeps the last good copy of each, on disk. */
 export class Board {
@@ -14,8 +15,8 @@ export class Board {
   #errors = {};
   #running = null;
 
-  constructor({ config, google, photos, dataDir, alerts, log = console.error, now = () => new Date() }) {
-    Object.assign(this, { config, google, photos, dataDir, alerts, log, now });
+  constructor({ config, google, photos, immich = null, dataDir, alerts, log = console.error, now = () => new Date() }) {
+    Object.assign(this, { config, google, photos, immich, dataDir, alerts, log, now });
     this.file = join(dataDir, 'cache.json');
   }
 
@@ -23,6 +24,22 @@ export class Board {
     try { this.#cache = JSON.parse(await readFile(this.file, 'utf8')); } catch (err) {
       if (err.code !== 'ENOENT') this.log('cache unreadable, starting empty:', err.message);
     }
+    this.#useImmich();
+  }
+
+  /** Immich's list as last fetched (kept while Immich is down), or none when it is not wanted now. */
+  #useImmich() {
+    if (!this.immich) return;
+    this.immich.use(this.immich.wanted() ? this.#data('immich')?.assets ?? [] : []);
+  }
+
+  /** Fetches the Immich list hourly, and at once when its settings or key change. */
+  async #immichList() {
+    const signature = this.immich.signature();
+    const cached = this.#data('immich');
+    const at = this.now().getTime();
+    if (cached?.signature === signature && at - cached.fetchedAt < IMMICH_EVERY_MS) return cached;
+    return { assets: await this.immich.fetchList(), signature, fetchedAt: at };
   }
 
   #jobs() {
@@ -43,6 +60,7 @@ export class Board {
       ...[['word', fetchWord], ['quote', fetchQuote], ['joke', fetchJoke]]
         .filter(([key]) => shown.has(key)).map(([key, run]) => [key, () => this.#daily(key, run)]),
       ['photos', () => this.photos.scan()],
+      ...(this.immich?.wanted() ? [['immich', () => this.#immichList()]] : []),
     ];
   }
 
@@ -62,6 +80,7 @@ export class Board {
     this.#cache = keep(this.#cache);
     this.#errors = keep(this.#errors);
     this.config = config;
+    this.#useImmich();
   }
 
   /** Refreshes after any refresh that is already running, so new settings are picked up. */
@@ -90,6 +109,7 @@ export class Board {
         this.log(`${key}: ${r.reason.message}`);
       }
     });
+    this.#useImmich();
     await this.alerts?.update(this.status(), this.config.alerts.delayMinutes);
     await mkdir(this.dataDir, { recursive: true });
     await writeFile(`${this.file}.tmp`, JSON.stringify(this.#cache), { mode: 0o600 });

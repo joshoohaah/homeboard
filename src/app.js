@@ -35,8 +35,8 @@ const sendFile = async (res, [path, type], cache = 'no-cache') =>
   send(res, 200, await readFile(root(path)), type, { 'cache-control': cache });
 const sendAdmin = (res, code, body, type, extra = {}) => send(res, code, body, type, { ...ADMIN_HEADERS, ...extra });
 
-export function createApp({ board, photos, google, photoImport, store, custom, alerts, version = { version: 'dev', build: 'dev' }, env, log = console.error }) {
-  const admin = createAdmin({ board, google, photoImport, store, custom, alerts, version, env, log, send: sendAdmin, sendFile, redirect });
+export function createApp({ board, photos, google, photoImport, immich, store, custom, alerts, version = { version: 'dev', build: 'dev' }, env, log = console.error }) {
+  const admin = createAdmin({ board, google, photoImport, immich, store, custom, alerts, version, env, log, send: sendAdmin, sendFile, redirect });
 
   async function display(res, pathname) {
     if (STATIC[pathname]) return sendFile(res, STATIC[pathname]);
@@ -47,7 +47,11 @@ export function createApp({ board, photos, google, photoImport, store, custom, a
     if (pathname === '/custom.css') return send(res, 200, custom.css, 'text/css; charset=utf-8');
     if (pathname === '/custom.html') return send(res, 200, customPage(custom.html), 'text/html; charset=utf-8', { 'content-security-policy': CUSTOM_HTML_CSP });
     const photo = pathname.match(/^\/photos\/([0-9a-f]{16})$/)?.[1];
-    const image = photo && await photos.render(photo);
+    let image;
+    try { image = photo && await photos.render(photo); } catch (err) {
+      log(`photo ${photo}:`, err.message);
+      return send(res, 502, 'Photo source unavailable');
+    }
     if (image) return send(res, 200, image, 'image/jpeg', { 'cache-control': 'private, max-age=3600' });
     return send(res, 404, 'Not found');
   }

@@ -11,6 +11,9 @@ const DEFAULT_NIGHT = {
   windows: [{ days: [0, 1, 2, 3, 4, 5, 6], start: '22:00', end: '06:00' }],
 };
 const DEFAULT_ALERTS = { webhook: '', delayMinutes: 60 };
+const DEFAULT_IMMICH = { url: '', publicUrl: '', albums: [], people: [] };
+export const MAX_IMMICH_PICKS = 100;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DEFAULT_LAYOUT = { preset: 'left', legend: true, widgets: ['clock', 'weather', 'aqi', 'forecast', 'word', 'photos'] };
 const DEFAULTS = {
   title: 'Homeboard', weeks: 3, weekStart: 'monday', timeFormat: 'short',
@@ -62,6 +65,20 @@ function checkNight(night) {
   }
 }
 
+const isHttpUrl = (s) => /^https?:\/\//.test(s) && URL.canParse(s);
+
+function checkImmich(immich) {
+  for (const key of ['url', 'publicUrl']) {
+    if (typeof immich[key] !== 'string' || (immich[key] !== '' && !isHttpUrl(immich[key]))) fail(`immich.${key} must be empty or an http(s) URL`);
+  }
+  for (const key of ['albums', 'people']) {
+    const ids = immich[key];
+    if (!Array.isArray(ids) || ids.length > MAX_IMMICH_PICKS || ids.some((id) => !UUID.test(id ?? ''))) {
+      fail(`immich.${key} must be a list of up to ${MAX_IMMICH_PICKS} Immich IDs`);
+    }
+  }
+}
+
 function checkAlerts(alerts) {
   const ok = alerts.webhook === '' || (/^https?:\/\//.test(alerts.webhook ?? '') && URL.canParse(alerts.webhook));
   if (!ok) fail('alerts.webhook must be empty or an http(s) URL');
@@ -83,6 +100,7 @@ export function validateConfig(raw) {
   const config = {
     ...DEFAULTS, ...raw, layout: { ...DEFAULT_LAYOUT, ...raw.layout },
     night: { ...DEFAULT_NIGHT, ...raw.night }, alerts: { ...DEFAULT_ALERTS, ...raw.alerts },
+    immich: { ...DEFAULT_IMMICH, ...raw.immich },
   };
   if (!Array.isArray(config.calendars)) fail('calendars must be a list');
   config.calendars.forEach(checkCalendar);
@@ -103,6 +121,7 @@ export function validateConfig(raw) {
   checkLayout(config.layout);
   checkNight(config.night);
   checkAlerts(config.alerts);
+  checkImmich(config.immich);
   if (config.timeZone !== undefined && !isTimeZone(config.timeZone)) fail(`timeZone "${config.timeZone}" is not a known time zone, e.g. America/Chicago`);
   if (!Array.isArray(config.shorten)) fail('shorten must be a list');
   config.shorten.forEach(checkShorten);

@@ -1,10 +1,11 @@
 import { join } from 'node:path';
 import { loadSettings } from './config.js';
-import { resolveSecrets } from './settings-sources.js';
+import { resolveSecrets, readSecret } from './settings-sources.js';
 import { GoogleClient } from './google.js';
 import { loadGoogleKey } from './google-key.js';
 import { Photos } from './photos.js';
 import { PhotoImport } from './google-photos.js';
+import { ImmichPhotos } from './immich-photos.js';
 import { Board } from './board.js';
 import { ConfigStore } from './config-edit.js';
 import { createApp, iconExists } from './app.js';
@@ -35,10 +36,13 @@ async function start() {
   const key = await loadGoogleKey(env, dataDir, `${publicUrl}/admin/oauth/callback`);
   const google = new GoogleClient({ ...key, dataDir, publicUrl });
   const importDir = join(dataDir, 'imported-photos');
-  const photos = new Photos([env.PHOTO_DIR, importDir]);
   let board;
+  // HOMEBOARD_IMMICH_API_KEY_FILE (a Docker secret) works too; compose's key wins over the admin page's.
+  const immich = new ImmichPhotos({ dataDir, envKey: readSecret(env, 'HOMEBOARD_IMMICH_API_KEY'), settings: () => board.config.immich });
+  await immich.load();
+  const photos = new Photos([env.PHOTO_DIR, importDir], immich);
   const alerts = new Alerts({ send: webhookSender(() => board.config.alerts.webhook) });
-  board = new Board({ config, google, photos, dataDir, alerts });
+  board = new Board({ config, google, photos, immich, dataDir, alerts });
   const photoImport = new PhotoImport({ google, dir: importDir, onDone: () => photos.scan() });
   await board.load();
   const refresh = () => board.refresh().catch((err) => console.error('refresh:', err.message));
@@ -49,7 +53,7 @@ async function start() {
   await custom.load();
   const store = new ConfigStore({ board, file: configFile, iconExists, onSaved: applyTimeZone, compose, admin });
   const version = await appVersion();
-  createApp({ board, photos, google, photoImport, store, custom, alerts, version, env })
+  createApp({ board, photos, google, photoImport, immich, store, custom, alerts, version, env })
     .listen(port, () => console.log(`Homeboard ${version.version} on port ${port}`));
 }
 
